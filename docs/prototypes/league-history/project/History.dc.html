@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>League history: the page today</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/saturdayslatedesignsystem/tokens.css">
+<link rel="stylesheet" href="ds/saturdayslatedesignsystem/components/bundle.css">
+<script src="ds/saturdayslatedesignsystem/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--foreground)}a:hover{color:var(--primary)}
+</style>
+</helmet>
+<div style="width: 1160px; height: 868px; box-sizing: border-box; padding: 0 0 8px; display: flex; gap: 40px; background: #e9e4da; font-family: var(--font-sans);">
+  <sc-for list="{{phones}}" as="p" hint-placeholder-count="3">
+    <div style="width: 360px; display: flex; flex-direction: column; gap: 8px;">
+      <div style="height: 64px; box-sizing: border-box; padding-top: 8px;">
+        <div style="font: 700 16px/22px var(--font-sans); color: #241f1a;">{{p.label}}</div>
+        <div style="font: 400 13px/18px var(--font-sans); color: #5c5246;">{{p.sub}}</div>
+      </div>
+      <div style="position: relative; width: 360px; height: 780px; overflow: hidden; transform: translateZ(0); display: flex; flex-direction: column; background: var(--background); color: var(--foreground); font-family: var(--font-sans); box-shadow: 0 0 0 1px rgba(36,31,26,.3);">
+        <x-import component-from-global-scope="SaturdaySlateDesignSystem.AppHeader" title="{{p.title}}" sub="{{p.headerSub}}" right="{{p.menu}}"></x-import>
+        <div style="flex-shrink: 0; height: 28px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--secondary); color: var(--secondary-foreground); font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase;">
+          <span aria-hidden="true" style="width: 24px; height: 1px; background: currentColor;"></span>
+          <span>Championship Week</span>
+          <span aria-hidden="true" style="width: 24px; height: 1px; background: currentColor;"></span>
+        </div>
+
+        <!-- A · a tile on the Leaderboard -->
+        <sc-if value="{{p.isA}}" hint-placeholder-val="{{false}}">
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; overflow: hidden;">
+            <nav aria-label="Standings" style="display: flex; gap: 4px; padding: 0 16px 2px; overflow: hidden;">
+              <sc-for list="{{p.tiles}}" as="t" hint-placeholder-count="5">
+                <a href="#" aria-label="{{t.label}}" style="{{t.box}}">
+                  <span style="{{t.capStyle}}">{{t.caption}}</span>
+                  <span style="{{t.titleStyle}}">{{t.title}}</span>
+                  <span style="{{t.placeStyle}}">{{t.place}}</span>
+                </a>
+              </sc-for>
+            </nav>
+            <div role="tablist" aria-label="History" style="margin: 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: var(--muted);">
+              <a href="#" role="tab" aria-selected="true" style="min-height: 36px; display: grid; place-items: center; border-radius: 7px; background: var(--card); box-shadow: 0 1px 2px rgba(36,31,26,.15); font: 600 14px/20px var(--font-sans); text-decoration: none;">Champions</a>
+              <a href="Records.dc.html" role="tab" aria-selected="false" style="min-height: 36px; display: grid; place-items: center; border-radius: 7px; font: 600 14px/20px var(--font-sans); color: var(--muted-foreground); text-decoration: none;">Records</a>
+            </div>
+            <section style="padding: 0 16px;">
+              <h2 style="margin: 0 0 6px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);">2026</h2>
+              <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden;">
+                <li style="display: flex; align-items: center; gap: 10px; padding: 12px;">
+                  <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{p.dee}}" name="Dee" size="{{36}}"></x-import>
+                  <span style="flex: 1; min-width: 0; display: grid;">
+                    <span style="font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">Regular Season Champion</span>
+                    <span style="font-weight: 600;">Dee</span>
+                  </span>
+                  <span style="text-align: right; display: grid;">
+                    <span style="font: 900 18px/24px var(--font-display); font-variant-numeric: tabular-nums;">940</span>
+                    <span style="font-size: 12px; line-height: 16px; color: var(--muted-foreground);">points</span>
+                  </span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 10px; padding: 12px; border-top: 1px solid var(--border);">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; border: 2px dashed var(--border);"></span>
+                  <span style="flex: 1; min-width: 0; display: grid;">
+                    <span style="font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">Postseason Champion</span>
+                    <span style="font-size: 14px; line-height: 20px; color: var(--muted-foreground);">Crowned after the national championship</span>
+                  </span>
+                </li>
+              </ul>
+              <p style="margin: 12px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground);">Every season played in the app adds its two champions here.</p>
+            </section>
+          </div>
+        </sc-if>
+
+        <!-- B · the record book -->
+        <sc-if value="{{p.isB}}" hint-placeholder-val="{{false}}">
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 16px; overflow: hidden;">
+            <section aria-label="The 2026 season" style="display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 16px; border-top: 3px double var(--secondary); border-bottom: 3px double var(--secondary); background: var(--card); text-align: center;">
+              <h2 style="margin: 0; font: 900 28px/32px var(--font-display); letter-spacing: 0.02em;">2026</h2>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--secondary);"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                  <p style="margin: 0; font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">Regular Season</p>
+                  <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{p.dee}}" name="Dee" size="{{56}}"></x-import>
+                  <p style="margin: 0; font: 900 24px/28px var(--font-display);">Dee</p>
+                  <p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground);">940 points</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; border-left: 1px solid var(--border);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground);"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                  <p style="margin: 0; font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);">Postseason</p>
+                  <span aria-hidden="true" style="width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; border: 2px dashed var(--border);"></span>
+                  <p style="margin: 0; font: 900 24px/28px var(--font-display); color: var(--muted-foreground);">To come</p>
+                  <p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); text-wrap: balance;">after the national championship</p>
+                </div>
+              </div>
+            </section>
+            <a href="Records.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); text-decoration: none;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--secondary); flex-shrink: 0;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+              <span style="flex: 1; display: grid;">
+                <span style="font: 900 20px/24px var(--font-display);">Records</span>
+                <span style="font-size: 13px; line-height: 18px; color: var(--muted-foreground);">Best Week: Marcus, 110 points</span>
+              </span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground);"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
+            <p style="margin: 0 4px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); text-align: center;">The first season in the record book. Each one after it gets its own page above.</p>
+          </div>
+        </sc-if>
+
+        <!-- C · the almanac -->
+        <sc-if value="{{p.isC}}" hint-placeholder-val="{{false}}">
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 16px; overflow: hidden;">
+            <section>
+              <h2 style="margin: 0 0 6px; font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);">Champions</h2>
+              <table style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden; font-size: 14px; line-height: 20px;">
+                <thead>
+                  <tr style="font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); text-align: left;">
+                    <th scope="col" style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-weight: 700;">Season</th>
+                    <th scope="col" style="padding: 8px 6px; border-bottom: 1px solid var(--border); font-weight: 700;">Regular</th>
+                    <th scope="col" style="padding: 8px 12px 8px 6px; border-bottom: 1px solid var(--border); font-weight: 700;">Postseason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="padding: 10px 12px; text-align: left; font: 900 18px/24px var(--font-display);">2026</th>
+                    <td style="padding: 10px 6px;">
+                      <span style="display: flex; align-items: center; gap: 6px;">
+                        <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{p.dee}}" name="Dee" size="{{24}}"></x-import>
+                        <span style="font-weight: 600;">Dee</span>
+                      </span>
+                    </td>
+                    <td style="padding: 10px 12px 10px 6px; color: var(--muted-foreground);">In play</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+            <section>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 6px;">
+                <h2 style="margin: 0; font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);">Records</h2>
+                <a href="Records.dc.html" style="min-height: 44px; margin: -14px 0; display: inline-flex; align-items: center; gap: 2px; font: 600 14px/20px var(--font-sans); color: var(--primary); text-decoration: none;">Top three
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                </a>
+              </div>
+              <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden;">
+                <sc-for list="{{p.records}}" as="r" hint-placeholder-count="6">
+                  <li style="{{r.rowStyle}}">
+                    <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px;">{{r.name}}</span>
+                    <span style="font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap;">{{r.holder}}</span>
+                    <span style="width: 52px; text-align: right; font: 900 16px/24px var(--font-display); font-variant-numeric: tabular-nums;">{{r.value}}</span>
+                  </li>
+                </sc-for>
+              </ul>
+            </section>
+          </div>
+        </sc-if>
+
+        <x-import component-from-global-scope="SaturdaySlateDesignSystem.BottomNav" tabs="{{p.tabs}}"></x-import>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":868}}'>
+var LOOKS = [
+  { key: 'A', label: 'A · A tile on the Leaderboard', sub: 'Champions and Records as two tabs', title: 'Leaderboard', headerSub: '2026 · History', nav: 'Leaderboard' },
+  { key: 'B', label: 'B · The record book', sub: 'A program page per season, Records one tap on', title: 'Record book', headerSub: 'Tailgate Twelve', nav: '' },
+  { key: 'C', label: 'C · The almanac', sub: 'A season per row; every record’s holder at a glance', title: 'League history', headerSub: 'Tailgate Twelve', nav: '' }
+];
+var SAM = { flag: 'pine', pattern: 'sash', patternColor: 'gold', pole: 'tan', bg: 'auto' };
+var DEE = { flag: 'maroon', pattern: 'chevrons', patternColor: 'cream', pole: 'ink', bg: 'auto' };
+var RECORDS = [
+  ['Best Weekly Score', 'Marcus', '110'],
+  ['Most Weekly Wins', 'Dee', '4'],
+  ['Closest Tiebreaker Guess', 'Dee, Kim', '0'],
+  ['Most correct Picks in a row', 'Jordan', '14'],
+  ['Best Lock record', 'Sam', '11–2'],
+  ['Best win %', 'Dee', '60.3']
+];
+function icon(h, parts) {
+  return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    parts.map(function (p, i) { return h(p[0], Object.assign({ key: i }, p[1])); }));
+}
+function navTabs(h, active) {
+  return [
+    { href: '#', label: 'Picks', active: active === 'Picks', icon: icon(h, [['rect', { x: 8, y: 2, width: 8, height: 4, rx: 1 }], ['path', { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' }], ['path', { d: 'm9 14 2 2 4-4' }]]) },
+    { href: '#', label: 'Live Board', active: active === 'Live Board', icon: icon(h, [['path', { d: 'M4.9 19.1C1 15.2 1 8.8 4.9 4.9' }], ['path', { d: 'M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5' }], ['circle', { cx: 12, cy: 12, r: 2 }], ['path', { d: 'M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5' }], ['path', { d: 'M19.1 4.9C23 8.8 23 15.1 19.1 19' }]]) },
+    { href: '#', label: 'Leaderboard', active: active === 'Leaderboard', icon: icon(h, [['path', { d: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6' }], ['path', { d: 'M18 9h1.5a2.5 2.5 0 0 0 0-5H18' }], ['path', { d: 'M4 22h16' }], ['path', { d: 'M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22' }], ['path', { d: 'M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22' }], ['path', { d: 'M18 2H6v7a6 6 0 0 0 12 0V2Z' }]]) },
+    { href: '#', label: 'Chat', active: active === 'Chat', icon: icon(h, [['path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' }]]) }
+  ];
+}
+function tile(caption, title, place, opts) {
+  var cur = !!opts.current;
+  var board = !!opts.board;
+  var w = opts.width || (board ? 64 : 48);
+  return {
+    caption: caption, title: title, place: place, label: opts.label,
+    box: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex-shrink: 0; height: 64px; width: ' + w + 'px; box-sizing: border-box; border-radius: 6px; text-decoration: none; border: 1px solid ' + (cur ? 'var(--primary)' : 'var(--border)') + '; background: ' + (cur ? 'var(--primary)' : 'var(--card)') + '; color: ' + (cur ? 'var(--primary-foreground)' : 'var(--foreground)') + ';',
+    capStyle: 'font: 700 11px/12px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: ' + (cur ? 'var(--primary-foreground)' : 'var(--secondary)') + ';',
+    titleStyle: 'font: 900 ' + (board ? '12px' : '22px') + '/24px var(--font-display);',
+    placeStyle: 'height: 16px; font: 700 12px/16px var(--font-sans); color: ' + (cur ? 'var(--primary-foreground)' : 'var(--muted-foreground)') + ';'
+  };
+}
+class Component extends DCLogic {
+  renderVals() {
+    var DS = window.SaturdaySlateDesignSystem || {};
+    var h = window.React.createElement;
+    function av(name, d) { return DS.pennantDataUri ? { name: name, file: DS.pennantDataUri(d), color: DS.pennantTint(d), kind: 'flag' } : undefined; }
+    var tiles = [
+      tile('2026', 'Postseason', 'T-1st', { board: true, width: 80, label: 'Postseason' }),
+      tile('2026', 'Season', '3rd', { board: true, label: 'Season, 3rd' }),
+      tile('All time', 'History', '', { board: true, width: 72, current: true, label: 'History' }),
+      tile('Week', '14', '', { label: 'Week 14' }),
+      tile('Week', '13', '2nd', { label: 'Week 13, 2nd' })
+    ];
+    var records = RECORDS.map(function (r, i) {
+      return { name: r[0], holder: r[1], value: r[2], rowStyle: 'display: flex; align-items: center; gap: 8px; padding: 10px 12px;' + (i ? ' border-top: 1px solid var(--border);' : '') };
+    });
+    return {
+      phones: LOOKS.map(function (l) {
+        return {
+          label: l.label, sub: l.sub, title: l.title, headerSub: l.headerSub,
+          isA: l.key === 'A', isB: l.key === 'B', isC: l.key === 'C',
+          menu: DS.MemberMenu ? h(DS.MemberMenu, { avatar: av('Sam', SAM), displayName: 'Sam', group: 'Tailgate Twelve' }) : null,
+          tabs: navTabs(h, l.nav),
+          tiles: tiles, records: records,
+          dee: av('Dee', DEE)
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

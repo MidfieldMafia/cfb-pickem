@@ -1,0 +1,31 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-30T19:00:00Z" },
+  "title": "League history",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1160, "h": 868, "title": "Getting there · where each direction puts the way in" },
+    "History.dc.html": { "x": 0, "y": 988, "w": 1160, "h": 868, "title": "The page today · one season, the Postseason still being played" },
+    "Records.dc.html": { "x": 0, "y": 1976, "w": 1160, "h": 868, "title": "Records · a shared record and one held by a member who left" }
+  },
+  "order": ["Main.dc.html", "History.dc.html", "Records.dc.html"],
+  "noteOrder": ["title", "how", "a", "b", "c", "q"],
+  "notes": {
+    "title": { "x": 0, "y": -300, "text": "League history: pick a column", "kind": "title1", "maxW": 1160 },
+    "how": { "x": 1240, "y": 0, "w": 400, "fill": "gray", "text": "Each board is one screen; each column is one direction, the same in every board. Read a column top to bottom: how you get there, the page as it reads during Week 14, then Records.\n\nHistory is per group, like the Leaderboard: a group's own champions and records, its own members.\n\nMembers and numbers are samples (10 points a correct Pick, Lock doubles). Only 2026 exists, so every direction has to read well with one season and the Postseason Champion not yet crowned." },
+    "a": { "x": 1240, "y": 560, "w": 400, "fill": "orange", "text": "A · A tile on the Leaderboard. History is another board: a History tile after Postseason and Season in the strip. The page is two tabs, Champions and Records, in plain rows like the standings table: one row per title per season, one row per record.\n\nBuild: a strip tile, /leaderboard/history with a ?tab. Smallest build; no new place in the app to learn." },
+    "b": { "x": 1240, "y": 1120, "w": 400, "fill": "green", "text": "B · The record book. A row in the pennant menu, \"Record book\", opens its own page. Each season is a program page: the rust double rules of the champion card, the two champions side by side, the empty one dotted until it is decided. Records are plaques: the figure big in Chivo, who holds it under it.\n\nBuild: /history and /history/records, a menu row, and the champion card links to it." },
+    "c": { "x": 1240, "y": 1680, "w": 400, "fill": "teal", "text": "C · The almanac. The champion card gets a \"League history\" line, and the You screen a row. The page is a table, a season per row, Regular Season and Postseason as columns, so ten seasons still fit one screen. Records list the top three, not just the holder, and ties share a place, as on the Leaderboard.\n\nBuild: as B, plus the top-three ranking for each record." },
+    "q": { "x": 1240, "y": 2240, "w": 400, "fill": "purple", "text": "Also to settle:\n\n• The name. The glossary avoids \"League\" (a Group is the unit), so the page could be History, Record book or Hall of fame.\n\n• Which records. Drawn: best Weekly Score, most Weekly Wins in a season, closest Tiebreaker Guess, longest run of correct Picks, best Lock record in a season, best season win %.\n\n• A member who left keeps their record, marked \"left the group\", but can never hold a title (as the glossary says for champions).\n\n• A tie lists everyone who shares it." }
+  },
+  "designSystems": [
+    {
+      "title": "Saturday Slate Design System",
+      "namespace": "saturdayslatedesignsystem",
+      "artifact": "https://claude.ai/artifact/LaNEaker2yyAez16eThdfU",
+      "version": null,
+      "copiedAt": "2026-11-30T19:00:00Z"
+    }
+  ]
+}
