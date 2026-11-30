@@ -40,7 +40,7 @@ _Avoid_: Avatar, icon
 One college football year, e.g. 2026. Holds weeks and the season leaderboard. Only one season is active at a time. Starting the next season carries over the Rules and deletes every Group's Chat from the last.
 
 **Week**:
-One round of the game inside a season, matching a CollegeFootballData week number. Carries a slate, a deadline, and a weekly result.
+One round of the game inside a season, numbered in order from Week 1. Through Championship Week a Week matches the CollegeFootballData week of the same number; after it, each Postseason Week covers a stretch of dates on the bowl and Playoff calendar, one College Football Playoff round at a time, and only its Games are tied to the data feed. Carries a slate, a deadline, and a weekly result.
 
 **Deadline**:
 The instant the week's picks lock. Defaults to the earliest kickoff on the slate; a commissioner may move it earlier, never later. Enforced on the server clock.
@@ -50,7 +50,7 @@ _Avoid_: Lock time, cutoff, close
 The state after the deadline when every member's picks are visible to the rest of their group.
 
 **Postseason**:
-The Weeks after the last regular-season Week, from Championship Week through the national championship: conference championships, bowls and the College Football Playoff. Its points start from zero on their own Leaderboard, leading to the Postseason Champion.
+The Weeks after the last regular-season Week, from Championship Week through the national championship: conference championships, bowls and the College Football Playoff. Each is an ordinary Week with its own Slate; there is no bracket. Its points start from zero on their own Leaderboard, leading to the Postseason Champion.
 _Avoid_: Playoffs, bowl season (each names only part of it)
 
 **Championship Week**:
