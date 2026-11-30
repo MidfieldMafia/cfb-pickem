@@ -31,7 +31,7 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
           <span aria-hidden="true" style="width: 24px; height: 1px; background: currentColor;"></span>
         </div>
 
-        <!-- A · rows, like the standings -->
+        <!-- A · rows: a week half and a season half -->
         <sc-if value="{{p.isA}}" hint-placeholder-val="{{false}}">
           <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; overflow: hidden;">
             <nav aria-label="Standings" style="display: flex; gap: 4px; padding: 0 16px 2px; overflow: hidden;">
@@ -49,21 +49,31 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
             </div>
             <section style="padding: 0 16px;">
               <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden;">
-                <sc-for list="{{p.records}}" as="r" hint-placeholder-count="6">
+                <sc-for list="{{p.records}}" as="r" hint-placeholder-count="5">
                   <li style="{{r.rowStyle}}">
-                    <span style="flex: 1; min-width: 0; display: grid; gap: 2px;">
-                      <span style="font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">{{r.name}}</span>
-                      <span style="display: flex; align-items: center; gap: 6px;">
-                        <sc-for list="{{r.top}}" as="m" hint-placeholder-count="1">
-                          <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{m.avatar}}" name="{{m.name}}" size="{{24}}"></x-import>
-                        </sc-for>
-                        <span style="{{r.holderStyle}}">{{r.holders}}</span>
-                      </span>
-                      <span style="font-size: 12px; line-height: 16px; color: var(--muted-foreground);">{{r.context}}</span>
-                    </span>
-                    <span style="text-align: right; display: grid;">
-                      <span style="font: 900 20px/24px var(--font-display); font-variant-numeric: tabular-nums;">{{r.value}}</span>
-                      <span style="font-size: 12px; line-height: 16px; color: var(--muted-foreground);">{{r.unit}}</span>
+                    <span style="font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">{{r.name}}</span>
+                    <span style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                      <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2">
+                        <span style="display: grid; gap: 2px; align-content: start;">
+                          <span style="font-size: 11px; line-height: 14px; color: var(--muted-foreground);">{{c.label}}</span>
+                          <sc-if value="{{c.has}}" hint-placeholder-val="{{true}}">
+                            <span style="display: flex; align-items: baseline; gap: 4px;">
+                              <span style="font: 900 20px/24px var(--font-display); font-variant-numeric: tabular-nums;">{{c.value}}</span>
+                              <span style="font-size: 12px; color: var(--muted-foreground);">{{c.unit}}</span>
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 4px; min-width: 0;">
+                              <sc-for list="{{c.who}}" as="m" hint-placeholder-count="1">
+                                <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{m.avatar}}" name="{{m.name}}" size="{{20}}"></x-import>
+                              </sc-for>
+                              <span style="{{c.namesStyle}}">{{c.names}}</span>
+                            </span>
+                            <span style="font-size: 12px; line-height: 16px; color: var(--muted-foreground);">{{c.when}}</span>
+                          </sc-if>
+                          <sc-if value="{{c.none}}" hint-placeholder-val="{{false}}">
+                            <span style="font: 900 20px/24px var(--font-display); color: var(--muted-foreground);" aria-label="No week record">—</span>
+                          </sc-if>
+                        </span>
+                      </sc-for>
                     </span>
                   </li>
                 </sc-for>
@@ -72,55 +82,75 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
           </div>
         </sc-if>
 
-        <!-- B · plaques -->
+        <!-- B · plaques, split down the middle -->
         <sc-if value="{{p.isB}}" hint-placeholder-val="{{false}}">
-          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; overflow: hidden;">
-            <a href="History.dc.html" style="align-self: flex-start; min-height: 44px; margin: -6px 0 -10px -4px; display: inline-flex; align-items: center; gap: 2px; font: 600 14px/20px var(--font-sans); color: var(--primary); text-decoration: none;">
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: hidden;">
+            <a href="History.dc.html" style="align-self: flex-start; min-height: 44px; margin: -6px 0 -12px -4px; display: inline-flex; align-items: center; gap: 2px; font: 600 14px/20px var(--font-sans); color: var(--primary); text-decoration: none;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
               Record book
             </a>
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
-              <sc-for list="{{p.records}}" as="r" hint-placeholder-count="6">
-                <section aria-label="{{r.name}}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px 12px; border-top: 3px double var(--secondary); border-bottom: 3px double var(--secondary); background: var(--card); text-align: center;">
-                  <h2 style="margin: 0; min-height: 28px; display: grid; place-items: center; font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary); text-wrap: balance;">{{r.name}}</h2>
-                  <p style="margin: 0; font: 900 34px/38px var(--font-display); font-variant-numeric: tabular-nums;">{{r.value}}</p>
-                  <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; color: var(--muted-foreground);">{{r.unit}}</p>
-                  <span style="display: flex; gap: 4px;">
-                    <sc-for list="{{r.top}}" as="m" hint-placeholder-count="1">
-                      <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{m.avatar}}" name="{{m.name}}" size="{{28}}"></x-import>
-                    </sc-for>
-                  </span>
-                  <p style="{{r.holderStyle}}">{{r.holders}}</p>
-                  <p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground);">{{r.context}}</p>
-                </section>
-              </sc-for>
-            </div>
+            <sc-for list="{{p.records}}" as="r" hint-placeholder-count="5">
+              <section aria-label="{{r.name}}" style="display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; border-top: 3px double var(--secondary); border-bottom: 3px double var(--secondary); background: var(--card); text-align: center;">
+                <h2 style="margin: 0; font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">{{r.name}}</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));">
+                  <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2">
+                    <div style="{{c.plaqueStyle}}">
+                      <sc-if value="{{c.has}}" hint-placeholder-val="{{true}}">
+                        <span style="font: 900 26px/28px var(--font-display); font-variant-numeric: tabular-nums;">{{c.value}}</span>
+                        <span style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                          <sc-for list="{{c.who}}" as="m" hint-placeholder-count="1">
+                            <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{m.avatar}}" name="{{m.name}}" size="{{18}}"></x-import>
+                          </sc-for>
+                          <span style="{{c.namesStyle}}">{{c.names}}</span>
+                        </span>
+                        <span style="font-size: 11px; line-height: 14px; color: var(--muted-foreground);">{{c.label}} · {{c.whenShort}}</span>
+                      </sc-if>
+                      <sc-if value="{{c.none}}" hint-placeholder-val="{{false}}">
+                        <span style="font: 900 26px/28px var(--font-display); color: var(--muted-foreground);">—</span>
+                        <span style="font-size: 11px; line-height: 14px; color: var(--muted-foreground);">{{c.label}}</span>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-for>
           </div>
         </sc-if>
 
-        <!-- C · top three per record -->
+        <!-- C · the almanac table -->
         <sc-if value="{{p.isC}}" hint-placeholder-val="{{false}}">
-          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 12px 16px; overflow: hidden;">
-            <sc-for list="{{p.records}}" as="r" hint-placeholder-count="4">
-              <section>
-                <h2 style="margin: 0 0 6px; display: flex; justify-content: space-between; font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);">
-                  <span>{{r.name}}</span><span style="letter-spacing: 0; text-transform: none; font-weight: 400;">{{r.unit}}</span>
-                </h2>
-                <ol style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden;">
-                  <sc-for list="{{r.three}}" as="m" hint-placeholder-count="3">
-                    <li style="{{m.rowStyle}}">
-                      <span style="width: 32px; font-size: 13px; line-height: 20px; color: var(--muted-foreground);">{{m.place}}</span>
-                      <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{m.avatar}}" name="{{m.name}}" size="{{24}}"></x-import>
-                      <span style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px;">
-                        <span style="{{m.nameStyle}}">{{m.name}}</span>
-                        <span style="font-size: 12px; color: var(--muted-foreground); white-space: nowrap;">{{m.note}}</span>
-                      </span>
-                      <span style="font: 900 16px/24px var(--font-display); font-variant-numeric: tabular-nums;">{{m.value}}</span>
-                    </li>
-                  </sc-for>
-                </ol>
-              </section>
-            </sc-for>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: hidden;">
+            <table style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden; table-layout: fixed;">
+              <thead>
+                <tr style="font: 700 11px/14px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); text-align: left;">
+                  <th scope="col" style="width: 34%; padding: 8px 10px; border-bottom: 1px solid var(--border); font-weight: 700;">Record</th>
+                  <th scope="col" style="padding: 8px 6px; border-bottom: 1px solid var(--border); font-weight: 700;">Week</th>
+                  <th scope="col" style="padding: 8px 10px 8px 6px; border-bottom: 1px solid var(--border); font-weight: 700;">Season</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{p.records}}" as="r" hint-placeholder-count="5">
+                  <tr>
+                    <th scope="row" style="{{r.thStyle}}">{{r.name}}</th>
+                    <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2">
+                      <td style="{{r.tdStyle}}">
+                        <sc-if value="{{c.has}}" hint-placeholder-val="{{true}}">
+                          <span style="display: grid; gap: 1px;">
+                            <span style="font: 900 16px/20px var(--font-display); font-variant-numeric: tabular-nums;">{{c.value}}</span>
+                            <span style="{{c.smallNamesStyle}}">{{c.names}}</span>
+                            <span style="font-size: 11px; line-height: 14px; color: var(--muted-foreground);">{{c.whenShort}}</span>
+                          </span>
+                        </sc-if>
+                        <sc-if value="{{c.none}}" hint-placeholder-val="{{false}}">
+                          <span style="font: 900 16px/20px var(--font-display); color: var(--muted-foreground);">—</span>
+                        </sc-if>
+                      </td>
+                    </sc-for>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <p style="margin: 0 4px; font-size: 12px; line-height: 16px; color: var(--muted-foreground);">Tap a record for its top three.</p>
           </div>
         </sc-if>
 
@@ -132,27 +162,25 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":868}}'>
 var LOOKS = [
-  { key: 'A', label: 'A · A tile on the Leaderboard', sub: 'One row per record: holder, figure, when', title: 'Leaderboard', headerSub: '2026 · History', nav: 'Leaderboard' },
-  { key: 'B', label: 'B · The record book', sub: 'A plaque per record, in the champion card’s frame', title: 'Records', headerSub: 'Tailgate Twelve', nav: '' },
-  { key: 'C', label: 'C · The almanac', sub: 'The top three per record; ties share a place', title: 'Records', headerSub: 'Tailgate Twelve', nav: '' }
+  { key: 'A', label: 'A · A tile on the Leaderboard', sub: 'One row per record: its Week best beside its Season best', title: 'Leaderboard', headerSub: '2026 · History', nav: 'Leaderboard' },
+  { key: 'B', label: 'B · The record book', sub: 'A plaque per record, split Week | Season', title: 'Records', headerSub: 'Tailgate Twelve', nav: '' },
+  { key: 'C', label: 'C · The almanac', sub: 'One table, like the old spreadsheet', title: 'Records', headerSub: 'Tailgate Twelve', nav: '' }
 ];
 var P = {
   Sam: { flag: 'pine', pattern: 'sash', patternColor: 'gold', pole: 'tan', bg: 'auto' },
   Dee: { flag: 'maroon', pattern: 'chevrons', patternColor: 'cream', pole: 'ink', bg: 'auto' },
   Marcus: { flag: 'sky', pattern: 'star', patternColor: 'cream', pole: 'ink', bg: 'auto' },
   Kim: { flag: 'copper', pattern: 'tip', patternColor: 'ink', pole: 'stone', bg: 'auto' },
-  Ray: { flag: 'moss', pattern: 'dot', patternColor: 'cream', pole: 'ink', bg: 'auto' },
-  Jordan: { flag: 'slate', pattern: 'rails', patternColor: 'gold', pole: 'ink', bg: 'auto' }
+  Ray: { flag: 'moss', pattern: 'dot', patternColor: 'cream', pole: 'ink', bg: 'auto' }
 };
-var LEFT = { Jordan: true };
-// name, unit, context of the record, then the top three: [place, member, value, note]
+var LEFT = { Ray: true };
+// name, then the Week cell and the Season cell: [value, unit, holders, when, short when] or null
 var RECORDS = [
-  ['Best Weekly Score', 'points', 'Week 9', [['1', 'Marcus', '110', 'Week 9'], ['T-2', 'Dee', '100', 'Week 3'], ['T-2', 'Sam', '100', 'Week 11']]],
-  ['Most Weekly Wins', 'in a season', '2026', [['1', 'Dee', '4', ''], ['2', 'Marcus', '3', ''], ['T-3', 'Kim', '2', '']]],
-  ['Closest Tiebreaker Guess', 'points off', 'Weeks 4 and 10', [['T-1', 'Dee', '0', 'Week 4'], ['T-1', 'Kim', '0', 'Week 10'], ['3', 'Ray', '1', 'Week 7']]],
-  ['Most correct Picks in a row', 'Picks', 'Weeks 6–8', [['1', 'Jordan', '14', 'left the group'], ['2', 'Sam', '12', ''], ['3', 'Dee', '11', '']]],
-  ['Best Lock record', 'in a season', '2026', [['1', 'Sam', '11–2', ''], ['2', 'Dee', '10–3', ''], ['3', 'Marcus', '9–4', '']]],
-  ['Best win %', 'in a season', '2026 · 94–62', [['1', 'Dee', '60.3', ''], ['2', 'Marcus', '58.3', ''], ['3', 'Sam', '57.7', '']]]
+  ['Weekly Score', ['110', 'points', ['Marcus'], 'Week 9, 2026', 'Wk 9 ’26'], ['940', 'points', ['Dee'], 'Regular season, 2026', '2026']],
+  ['Tiebreaker Guess', ['0', 'off', ['Dee', 'Kim'], 'Weeks 4 and 10, 2026', 'Wks 4, 10'], ['6.2', 'off a Week', ['Ray'], 'Regular season, 2026', '2026']],
+  ['Weekly Wins', null, ['4', 'wins', ['Dee'], 'Regular season, 2026', '2026']],
+  ['Lock record', null, ['11–2', '', ['Sam'], 'Regular season, 2026', '2026']],
+  ['Win %', null, ['60.3', '%', ['Dee'], 'Regular season, 2026 · 94–62', '2026']]
 ];
 function icon(h, parts) {
   return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
@@ -183,6 +211,20 @@ class Component extends DCLogic {
     var DS = window.SaturdaySlateDesignSystem || {};
     var h = window.React.createElement;
     function av(name) { var d = P[name]; return DS.pennantDataUri ? { name: name, file: DS.pennantDataUri(d), color: DS.pennantTint(d), kind: 'flag' } : undefined; }
+    function cell(c, label, j) {
+      var plaque = 'display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 4px;' + (j ? ' border-left: 1px solid var(--border);' : '');
+      if (!c) return { label: label, has: false, none: true, plaqueStyle: plaque };
+      var left = c[2].some(function (n) { return LEFT[n]; });
+      var muted = left ? ' color: var(--muted-foreground);' : '';
+      return {
+        label: label, has: true, none: false, value: c[0], unit: c[1],
+        names: c[2].join(' and ') + (left ? ' · left the group' : ''),
+        who: c[2].map(function (n) { return { name: n, avatar: av(n) }; }),
+        when: c[3], whenShort: c[4], plaqueStyle: plaque,
+        namesStyle: 'font-weight: 600; font-size: 13px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + muted,
+        smallNamesStyle: 'font-size: 12px; line-height: 16px; font-weight: 600;' + muted
+      };
+    }
     var tiles = [
       tile('2026', 'Postseason', 'T-1st', { board: true, width: 80, label: 'Postseason' }),
       tile('2026', 'Season', '3rd', { board: true, label: 'Season, 3rd' }),
@@ -191,23 +233,12 @@ class Component extends DCLogic {
       tile('Week', '13', '2nd', { label: 'Week 13, 2nd' })
     ];
     var records = RECORDS.map(function (r, i) {
-      var holders = r[3].filter(function (m) { return m[0] === r[3][0][0]; });
-      var left = holders.some(function (m) { return LEFT[m[1]]; });
-      var names = holders.map(function (m) { return m[1]; }).join(' and ');
       return {
-        name: r[0], unit: r[1], value: r[3][0][2],
-        context: left ? r[2] + ' · left the group' : (holders.length > 1 ? 'Shared · ' + r[2] : r[2]),
-        holders: names,
-        holderStyle: 'margin: 0; font-weight: 600; font-size: 14px; line-height: 20px;' + (left ? ' color: var(--muted-foreground);' : ''),
-        top: holders.map(function (m) { return { name: m[1], avatar: av(m[1]) }; }),
-        rowStyle: 'display: flex; align-items: center; gap: 10px; padding: 10px 12px;' + (i ? ' border-top: 1px solid var(--border);' : ''),
-        three: r[3].map(function (m, j) {
-          return {
-            place: m[0], name: m[1], value: m[2], note: m[3], avatar: av(m[1]),
-            nameStyle: 'font-weight: 600; white-space: nowrap;' + (LEFT[m[1]] ? ' color: var(--muted-foreground);' : ''),
-            rowStyle: 'display: flex; align-items: center; gap: 8px; padding: 6px 12px;' + (j ? ' border-top: 1px solid var(--border);' : '') + (m[1] === 'Sam' ? ' background: var(--muted);' : '')
-          };
-        })
+        name: r[0],
+        cells: [cell(r[1], 'Week', 0), cell(r[2], 'Season', 1)],
+        rowStyle: 'display: grid; gap: 6px; padding: 10px 12px;' + (i ? ' border-top: 1px solid var(--border);' : ''),
+        thStyle: 'padding: 8px 10px; text-align: left; vertical-align: top; font: 600 13px/18px var(--font-sans);' + (i ? ' border-top: 1px solid var(--border);' : ''),
+        tdStyle: 'padding: 8px 6px; vertical-align: top;' + (i ? ' border-top: 1px solid var(--border);' : '')
       };
     });
     return {
