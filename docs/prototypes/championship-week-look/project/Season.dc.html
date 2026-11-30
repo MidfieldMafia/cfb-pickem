@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Championship Week Look: Season board</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/saturdayslatedesignsystem/tokens.css">
+<link rel="stylesheet" href="ds/saturdayslatedesignsystem/components/bundle.css">
+<script src="ds/saturdayslatedesignsystem/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--foreground)}a:hover{color:var(--primary)}
+</style>
+</helmet>
+<div style="width: 1560px; height: 868px; box-sizing: border-box; padding: 0 0 8px; display: flex; gap: 40px; background: #e9e4da; font-family: var(--font-sans);">
+  <sc-for list="{{phones}}" as="p" hint-placeholder-count="4">
+    <div style="width: 360px; display: flex; flex-direction: column; gap: 8px;">
+      <div style="height: 64px; box-sizing: border-box; padding-top: 8px;">
+        <div style="font: 700 16px/22px var(--font-sans); color: #241f1a;">{{p.label}}</div>
+        <div style="font: 400 13px/18px var(--font-sans); color: #5c5246;">{{p.sub}}</div>
+      </div>
+      <div style="{{p.rootStyle}}">
+        <x-import component-from-global-scope="SaturdaySlateDesignSystem.AppHeader" title="Leaderboard" sub="2026 · through Week 13" right="{{p.menu}}"></x-import>
+        <sc-if value="{{p.isA}}" hint-placeholder-val="{{false}}">
+          <div style="flex-shrink: 0; height: 28px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--secondary); color: var(--secondary-foreground); font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase;">
+            <span aria-hidden="true" style="width: 24px; height: 1px; background: currentColor;"></span>
+            <span>Championship Week</span>
+            <span aria-hidden="true" style="width: 24px; height: 1px; background: currentColor;"></span>
+          </div>
+        </sc-if>
+        <sc-if value="{{p.isB}}" hint-placeholder-val="{{false}}">
+          <div style="flex-shrink: 0; height: 28px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--primary); color: var(--primary-foreground); font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+            <span>Championship Week</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{p.isC}}" hint-placeholder-val="{{false}}">
+          <div style="flex-shrink: 0; height: 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-top: 3px double var(--secondary); border-bottom: 3px double var(--secondary); background: var(--card); color: var(--secondary); font: 900 13px/16px var(--font-display); letter-spacing: 0.12em; text-transform: uppercase;">Championship Week</div>
+        </sc-if>
+
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; overflow: hidden;">
+          <nav aria-label="Standings" style="display: flex; gap: 4px; padding: 0 16px 2px; overflow: hidden;">
+            <sc-for list="{{p.tiles}}" as="t" hint-placeholder-count="6">
+              <span style="display: flex; gap: 4px; flex-shrink: 0;">
+                <a href="#" aria-label="{{t.label}}" style="{{t.box}}">
+                  <span style="{{t.capStyle}}">{{t.caption}}</span>
+                  <span style="{{t.titleStyle}}">{{t.title}}</span>
+                  <span style="{{t.placeStyle}}">{{t.place}}</span>
+                </a>
+                <sc-if value="{{t.rule}}" hint-placeholder-val="{{false}}">
+                  <span aria-hidden="true" style="width: 1px; margin: 6px 2px; background: var(--border);"></span>
+                </sc-if>
+              </span>
+            </sc-for>
+          </nav>
+
+          <section aria-label="Dee is the Regular Season Champion" style="position: relative; margin: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-top: 3px double var(--secondary); border-bottom: 3px double var(--secondary); background: var(--card); text-align: center;">
+            <sc-if value="{{p.x}}" hint-placeholder-val="{{false}}">
+              <button type="button" aria-label="Hide the champion card" style="position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+            </sc-if>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--secondary);"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+            <p style="margin: 0; font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary);">Regular Season Champion</p>
+            <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{p.champ}}" name="Dee" size="{{56}}"></x-import>
+            <p style="margin: 0; font: 900 30px/34px var(--font-display);">Dee</p>
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">940 points</p>
+          </section>
+
+          <section style="padding: 0 16px;">
+            <div style="border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden;">
+              <div aria-hidden="true" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); font: 700 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);">
+                <span style="flex: 1;"></span>
+                <span style="width: 44px; text-align: right;">W–L</span>
+                <span style="width: 44px; text-align: right;">Pts</span>
+              </div>
+              <ul style="list-style: none; margin: 0; padding: 0;">
+                <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="6">
+                  <li style="{{r.rowStyle}}">
+                    <span style="width: 16px; font-size: 14px; line-height: 20px; color: var(--muted-foreground);">{{r.place}}</span>
+                    <x-import component-from-global-scope="SaturdaySlateDesignSystem.Pennant" avatar="{{r.avatar}}" name="{{r.name}}" size="{{r.size}}"></x-import>
+                    <span style="min-width: 0; flex: 1; display: flex; align-items: center; gap: 6px;">
+                      <span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{r.name}}</span>
+                      <sc-if value="{{r.champ}}" hint-placeholder-val="{{false}}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Regular Season Champion" style="color: var(--secondary);"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                      </sc-if>
+                      <sc-if value="{{r.you}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: var(--muted-foreground);">you</span></sc-if>
+                    </span>
+                    <span style="width: 44px; text-align: right; font-size: 14px; line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">{{r.record}}</span>
+                    <span style="width: 44px; text-align: right; font: 900 18px/28px var(--font-display); font-variant-numeric: tabular-nums;">{{r.points}}</span>
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <x-import component-from-global-scope="SaturdaySlateDesignSystem.BottomNav" tabs="{{p.tabs}}"></x-import>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":868}}'>
+var LOOKS = [
+  { key: 'base', label: 'Baseline · no ✕', sub: 'The Season board and card as they are today' },
+  { key: 'A', label: 'A · Rivalry’s clothes', sub: 'The ✕ in the card’s corner' },
+  { key: 'B', label: 'B · The pine band', sub: 'The same ✕; the Postseason tile in rust' },
+  { key: 'C', label: 'C · The program', sub: 'The same ✕; the hairline in the strip' }
+];
+var SAM = { flag: 'pine', pattern: 'sash', patternColor: 'gold', pole: 'tan', bg: 'auto' };
+var DEE = { flag: 'maroon', pattern: 'chevrons', patternColor: 'cream', pole: 'ink', bg: 'auto' };
+var MEMBERS = [
+  { name: 'Dee', champ: true, d: DEE, s: [1, '94–62', 940] },
+  { name: 'Marcus', d: { flag: 'sky', pattern: 'star', patternColor: 'cream', pole: 'ink', bg: 'auto' }, s: [2, '91–65', 910] },
+  { name: 'Sam', you: true, d: SAM, s: [3, '90–66', 900] },
+  { name: 'Kim', d: { flag: 'copper', pattern: 'tip', patternColor: 'ink', pole: 'stone', bg: 'auto' }, s: [4, '87–69', 870] },
+  { name: 'Ray', d: { flag: 'moss', pattern: 'dot', patternColor: 'cream', pole: 'ink', bg: 'auto' }, s: [5, '85–71', 850] }
+];
+function icon(h, parts) {
+  return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    parts.map(function (p, i) { return h(p[0], Object.assign({ key: i }, p[1])); }));
+}
+function navTabs(h, active) {
+  return [
+    { href: '#', label: 'Picks', active: active === 'Picks', icon: icon(h, [['rect', { x: 8, y: 2, width: 8, height: 4, rx: 1 }], ['path', { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' }], ['path', { d: 'm9 14 2 2 4-4' }]]) },
+    { href: '#', label: 'Live Board', active: active === 'Live Board', icon: icon(h, [['path', { d: 'M4.9 19.1C1 15.2 1 8.8 4.9 4.9' }], ['path', { d: 'M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5' }], ['circle', { cx: 12, cy: 12, r: 2 }], ['path', { d: 'M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5' }], ['path', { d: 'M19.1 4.9C23 8.8 23 15.1 19.1 19' }]]) },
+    { href: '#', label: 'Leaderboard', active: active === 'Leaderboard', icon: icon(h, [['path', { d: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6' }], ['path', { d: 'M18 9h1.5a2.5 2.5 0 0 0 0-5H18' }], ['path', { d: 'M4 22h16' }], ['path', { d: 'M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22' }], ['path', { d: 'M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22' }], ['path', { d: 'M18 2H6v7a6 6 0 0 0 12 0V2Z' }]]) },
+    { href: '#', label: 'Chat', active: active === 'Chat', icon: icon(h, [['path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' }]]) }
+  ];
+}
+function tile(caption, title, place, opts) {
+  var cur = !!opts.current;
+  var board = !!opts.board;
+  var w = opts.width || (board ? 64 : 48);
+  var edge = cur ? 'var(--primary)' : (opts.outline ? 'var(--secondary)' : 'var(--border)');
+  return {
+    caption: caption, title: title, place: place, label: opts.label, rule: !!opts.rule,
+    box: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex-shrink: 0; height: 64px; width: ' + w + 'px; box-sizing: border-box; border-radius: 6px; text-decoration: none; border: ' + (opts.outline && !cur ? '2px' : '1px') + ' solid ' + edge + '; background: ' + (cur ? 'var(--primary)' : 'var(--card)') + '; color: ' + (cur ? 'var(--primary-foreground)' : 'var(--foreground)') + ';',
+    capStyle: 'font: 700 11px/12px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: ' + (cur ? 'var(--primary-foreground)' : 'var(--secondary)') + ';',
+    titleStyle: 'font: 900 ' + (board ? '12px' : '22px') + '/24px var(--font-display);',
+    placeStyle: 'height: 16px; font: 700 12px/16px var(--font-sans); color: ' + (cur ? 'var(--primary-foreground)' : 'var(--muted-foreground)') + ';'
+  };
+}
+function tilesFor(key) {
+  return [
+    tile('2026', 'Postseason', '1st', { board: true, width: 80, outline: key === 'B', label: 'Postseason, 1st' }),
+    tile('2026', 'Season', '3rd', { board: true, current: true, rule: key === 'C', label: 'Season, 3rd' }),
+    tile('Week', '14', '', { label: 'Week 14, before the Deadline' }),
+    tile('Week', '13', '2nd', { label: 'Week 13, 2nd' }),
+    tile('Week', '12', '1st', { label: 'Week 12, 1st' }),
+    tile('Week', '11', '4th', { label: 'Week 11, 4th' })
+  ];
+}
+class Component extends DCLogic {
+  renderVals() {
+    var DS = window.SaturdaySlateDesignSystem || {};
+    var h = window.React.createElement;
+    function av(name, d) { return DS.pennantDataUri ? { name: name, file: DS.pennantDataUri(d), color: DS.pennantTint(d), kind: 'flag' } : undefined; }
+    var rows = MEMBERS.map(function (m, i) {
+      return {
+        name: m.name, you: !!m.you, champ: !!m.champ, size: 28, avatar: av(m.name, m.d),
+        place: m.s[0], record: m.s[1], points: m.s[2],
+        rowStyle: 'display: flex; align-items: center; gap: 8px; padding: 12px;' + (i ? ' border-top: 1px solid var(--border);' : '') + (m.you ? ' background: var(--muted);' : '')
+      };
+    });
+    return {
+      phones: LOOKS.map(function (l) {
+        return {
+          label: l.label, sub: l.sub,
+          isA: l.key === 'A', isB: l.key === 'B', isC: l.key === 'C', x: l.key !== 'base',
+          rootStyle: 'position: relative; width: 360px; height: 780px; overflow: hidden; transform: translateZ(0); display: flex; flex-direction: column; background: var(--background); color: var(--foreground); font-family: var(--font-sans); box-shadow: 0 0 0 1px rgba(36,31,26,.3);',
+          menu: DS.MemberMenu ? h(DS.MemberMenu, { avatar: av('Sam', SAM), displayName: 'Sam', group: 'Tailgate Twelve' }) : null,
+          tabs: navTabs(h, 'Leaderboard'),
+          tiles: tilesFor(l.key),
+          champ: av('Dee', DEE),
+          rows: rows
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

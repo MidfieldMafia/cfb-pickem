@@ -1,0 +1,33 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-30T16:00:00Z" },
+  "title": "Championship Week Look",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1560, "h": 868, "title": "Picks · the SEC Championship" },
+    "Sheet.dc.html": { "x": 0, "y": 988, "w": 1560, "h": 868, "title": "Game sheet · the Big Ten Championship, with its trophy" },
+    "Board.dc.html": { "x": 0, "y": 1976, "w": 1560, "h": 868, "title": "Leaderboard · the Postseason board before the Deadline (the default view)" },
+    "Season.dc.html": { "x": 0, "y": 2964, "w": 1560, "h": 868, "title": "Leaderboard · Season, one tap away, with the champion card's ✕" },
+    "Splash.dc.html": { "x": 0, "y": 3952, "w": 1560, "h": 868, "title": "Launch screen" }
+  },
+  "order": ["Main.dc.html", "Sheet.dc.html", "Board.dc.html", "Season.dc.html", "Splash.dc.html"],
+  "noteOrder": ["title", "how", "a", "b", "c", "x"],
+  "notes": {
+    "title": { "x": 0, "y": -300, "text": "Championship Week Look: pick a column", "kind": "title1", "maxW": 1560 },
+    "how": { "x": 1640, "y": 0, "w": 400, "fill": "gray", "text": "Each board is one screen. Each column is one direction, the same in every board: Baseline, then A, B and C. Read a column top to bottom.\n\nBaseline is what Week 14 gets from the builds already filed (the Postseason board, the Chat banner unpinned) with no Look and no titles.\n\nLive Board, Chat, Settings and You carry no titles, so they wear only the band, as in Rivalry Week.\n\nRecords, ranks and spreads are left off the Picks card: none are known for these games yet. Indiana No. 1 and UCLA No. 2 are real." },
+    "a": { "x": 1640, "y": 560, "w": 400, "fill": "orange", "text": "A · Rivalry's clothes. The Rivalry Week build, retitled. The same rust band reads CHAMPIONSHIP WEEK. Each title game is billed in the shipped RivalryTitle slot: a short title (\"SEC Championship\") in Chivo between rust double rules on Picks, as the sheet's headline with \"For the <trophy>\" under it.\n\nBuild: weekLook answers \"championship\" for Week 14; the band takes its words from the Look; championships.json gains a short title per game. Smallest build." },
+    "b": { "x": 1640, "y": 1120, "w": 400, "fill": "green", "text": "B · The pine band. Pine, not rust, says a new chapter has started: the postseason. The band carries a trophy. A title is a rust caps label with a trophy above the kickoff line, so the Picks card does not grow. The sheet adds the trophy as a muted line.\n\nOn the Leaderboard the Postseason tile keeps a rust outline when it is not selected, so it reads as the new race.\n\nBuild: as A, plus a pine band variant and a small title label in place of the Chivo block." },
+    "c": { "x": 1640, "y": 1680, "w": 400, "fill": "teal", "text": "C · The program. The band is paper between rust double rules, the champion card's own frame, in Chivo caps. Each game is billed by its official title, verbatim, in display type: long sponsor names wrap to two lines (\"Discover Big Ten Football Championship Game\").\n\nOn the Leaderboard a hairline separates the two boards' tiles from the Weeks.\n\nBuild: as A, but the title is the data file's full title, and the Picks row grows by up to 30px on the long ones." },
+    "x": { "x": 1640, "y": 2964, "w": 400, "fill": "purple", "text": "The champion card's ✕ is the same in A, B and C: a 44px button in the card's top-right corner, labelled \"Hide the champion card\". Tapping it hides the card for you, for good; the trophy beside the champion's name on the Season board stays.\n\nBaseline shows the card as it is today, with no ✕." }
+  },
+  "designSystems": [
+    {
+      "title": "Saturday Slate Design System",
+      "namespace": "saturdayslatedesignsystem",
+      "artifact": "https://claude.ai/artifact/LaNEaker2yyAez16eThdfU",
+      "version": "1794542380-c65b",
+      "copiedAt": "2026-11-30T16:00:00Z"
+    }
+  ]
+}
