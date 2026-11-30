@@ -85,9 +85,9 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const won = shown ? weeklyWinSentence(shown.weeklyWin, shown.complete) : null;
   const reveal = revealHref(view);
   // Each board counts only its own Weeks, so its header and its arrows read those alone.
-  const onBoard = board && boardWeeks(played, board);
+  const onBoard = board ? boardWeeks(played, board) : [];
   const rows = board === "postseason" ? season.postseason : season.leaderboard;
-  const arrowsSince = onBoard && movedSince(onBoard);
+  const arrowsSince = movedSince(onBoard);
   // The Trophy marks the Regular Season Champion's row on the Season board; co-champions share the card instead.
   const champions = season.champion?.members ?? [];
   const championId = board === "season" && champions.length === 1 ? champions[0].id : null;
@@ -102,9 +102,9 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
       <AppHeader
         title="Leaderboard"
         sub={
-          shown
-            ? `${season.season.year} · Week ${shown.week.weekNumber} · ${shown.complete ? "Final" : "In progress"}`
-            : `${season.season.year} · ${boardStatusLabel(board!, onBoard!)}`
+          typeof view === "string"
+            ? `${season.season.year} · ${boardStatusLabel(view, onBoard)}`
+            : `${season.season.year} · Week ${view.week.weekNumber} · ${view.complete ? "Final" : "In progress"}`
         }
         right={<MemberMenu member={member} group={<GroupSwitcher choice={choice} />} manage={await currentManageHref()} />}
       />

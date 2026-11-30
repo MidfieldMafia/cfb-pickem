@@ -361,7 +361,8 @@ function gradedWeekResult(
  *
  * Stated once here, and read only through `groupWeeks`, which narrows it to
  * the Weeks one group played: the Leaderboard adds those up and the Reveal
- * offers exactly those.
+ * offers exactly those. The same read says whether a Postseason Week is
+ * published yet, which no played Week can say before its Deadline.
  */
 async function playedWeeks(db: Db, season: Season, now: Date = new Date()) {
   const published = await db.query.weeks.findMany({
