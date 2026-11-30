@@ -49,6 +49,14 @@ _Avoid_: Lock time, cutoff, close
 **Reveal**:
 The state after the deadline when every member's picks are visible to the rest of their group.
 
+**Postseason**:
+The Weeks after the last regular-season Week, from Championship Week through the national championship: conference championships, bowls and the College Football Playoff. Its points start from zero on their own Leaderboard, leading to the Postseason Champion.
+_Avoid_: Playoffs, bowl season (each names only part of it)
+
+**Championship Week**:
+The Week of the conference championship games (Week 14 in 2026), and the first Week of the Postseason, even though the data feed files it as regular season.
+_Avoid_: Week 14 (in copy), conference week
+
 ### The game
 
 **Slate**:
@@ -99,15 +107,19 @@ A member's points for one week, computed from picks, results, and rules on every
 Having the highest Weekly Score in a group for a week. Ties break by Tiebreaker Guess closeness, then are shared.
 
 **Leaderboard**:
-A group's season standings: total points, win percentage (correct over graded picks; a Void is neither), weekly wins, and average Tiebreaker Guess miss across Played Weeks actually guessed, ordered by the season tiebreak rules. The miss average is display-only, reads lower-is-better, and does not itself decide a tie — the season tiebreak's own closeness figure is a sum over completed Played Weeks, not this average, and the two can rank members differently.
+A group's standings over one stretch of the Season: the Season board covers the regular season (through Week 13 in 2026), and the Postseason board covers the Postseason, from zero. Each shows total points, win percentage (correct over graded picks; a Void is neither), weekly wins, and average Tiebreaker Guess miss across Played Weeks actually guessed, ordered by the season tiebreak rules. Each lists every member of the group, at zero until they play, plus anyone who has left but has Picks in that stretch. The miss average is display-only, reads lower-is-better, and does not itself decide a tie — the season tiebreak's own closeness figure is a sum over completed Played Weeks, not this average, and the two can rank members differently.
 _Avoid_: Standings, rankings, table
 
 **Regular Season Champion**:
-The member first on a group's Leaderboard once the last regular-season Week (Week 13 in 2026) is settled, ties broken by the season tiebreak rules; members still level after every tiebreak are co-champions. Only a member still in the group can hold it. Computed on every read, never stored. Points carry on into the postseason, so it names a moment, not an ending.
+The member first on a group's Leaderboard once the last regular-season Week (Week 13 in 2026) is settled, ties broken by the season tiebreak rules; members still level after every tiebreak are co-champions. Only a member still in the group can hold it. Computed on every read, never stored. The Season board stops at that Week, so later points never move it; the Postseason is a fresh race with its own champion.
 _Avoid_: Season champion, winner
 
+**Postseason Champion**:
+The member first on a group's Postseason board once the last Postseason Week is settled, ties broken by the season tiebreak rules; members still level after every tiebreak are co-champions. Only a member still in the group can hold it.
+_Avoid_: National champion, season champion
+
 **Still alive**:
-A member who can still finish first in the season before Week 13 kicks off: their season points plus Week 13's max possible Weekly Score reach the points of the leader still in the group. Everyone tied for first is alive, and the mark does not predict tiebreakers. Shown as a rust "Still alive" line under the name on the Leaderboard, or "Clinched the title" when one member is left; hidden when more than half the group is alive. Members who have left the group are never marked.
+A member who can still finish first on a board before its last Week kicks off (Week 13 for the Season board, the national championship's Week for the Postseason board): their points on that board plus the last Week's max possible Weekly Score reach the points of the leader still in the group. Everyone tied for first is alive, and the mark does not predict tiebreakers. Shown as a rust "Still alive" line under the name on the Leaderboard, or "Clinched the title" when one member is left; hidden when more than half the group is alive. Members who have left the group are never marked.
 _Avoid_: In the hunt, in contention
 
 ### The app
