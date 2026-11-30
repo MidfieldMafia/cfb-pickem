@@ -8,9 +8,11 @@ import { chatThread, markRead, mentionPeople } from "@/lib/chat/chat";
 import { toChatStateJson } from "@/lib/chat/json";
 import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
+import { bannerPinned } from "@/lib/champion/banner";
 import { seasonResult } from "@/lib/results/results";
 import { plural } from "@/lib/plural";
 import { toMemberJson } from "@/lib/slate/json";
+import { publishedWeekNumbers } from "@/lib/slate/slate";
 import { ChampionBanner } from "./champion-banner";
 import { ChatThread } from "./chat-thread";
 
@@ -30,11 +32,13 @@ export default async function Chat() {
   const group = choice.current;
   const now = new Date();
   // `people` is the Group's active Members now, the same count the header has always shown.
-  const [thread, people, { champion }] = await Promise.all([
+  const [thread, people, { season, champion }] = await Promise.all([
     chatThread(db(), member, group.id),
     mentionPeople(db(), member, group.id),
     seasonResult(db(), group.id, now),
   ]);
+  // Read only when there is a champion to pin: Chat before Week 13 settles pays nothing for it.
+  const pinned = champion ? bannerPinned(champion, await publishedWeekNumbers(db(), season)) : false;
   await markRead(db(), member.id, group.id, thread);
   const members = people.length;
 
@@ -48,8 +52,8 @@ export default async function Chat() {
         />
       </div>
       <RivalryBand />
-      {/* From Week 13 settling, the Regular Season Champion is pinned above the thread (#589). */}
-      {champion ? (
+      {/* From Week 13 settling until Championship Week's slate is published, the Regular Season Champion is pinned above the thread (#589, #611). */}
+      {champion && pinned ? (
         <div className="shrink-0 px-4 pt-3">
           <ChampionBanner champion={champion} />
         </div>

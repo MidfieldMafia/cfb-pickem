@@ -251,6 +251,16 @@ export async function seasonWeeks(db: Db, season: Season): Promise<Week[]> {
   return db.query.weeks.findMany({ where: eq(weeks.seasonId, season.id), orderBy: [asc(weeks.weekNumber)] });
 }
 
+/** The week numbers of the active season's published Slates, Deadline passed or not: what "has Week N's slate been published" asks. */
+export async function publishedWeekNumbers(db: Db, season: Season): Promise<number[]> {
+  const rows = await db
+    .select({ weekNumber: weeks.weekNumber })
+    .from(weeks)
+    .where(and(eq(weeks.seasonId, season.id), eq(weeks.published, true)))
+    .orderBy(asc(weeks.weekNumber));
+  return rows.map((w) => w.weekNumber);
+}
+
 /**
  * The Week a console page opens on when the commissioner did not ask for one:
  * the latest published Week, else the latest that exists, else 1. Stated here
