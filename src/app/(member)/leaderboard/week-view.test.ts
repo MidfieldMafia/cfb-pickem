@@ -1,13 +1,26 @@
 /**
  * The Week strip's rules from #243: which view opens, which tiles carry a
  * trophy or the live mark, what each tile says to a screen reader, and the
- * games-left line on the card back to the Live Board.
+ * games-left line on the card back to the Live Board. And from #610, the
+ * Postseason board beside Season: its tile, and when it is the default.
  */
 import { describe, expect, test } from "vitest";
 import { DUE, finalResult, liveResult, SCHEDULED, voidResult } from "@/test/game";
 import type { GradedWeek } from "@/lib/results/results";
 import type { LeaderboardRow, WeeklyScore } from "@/lib/results/json";
-import { gamesLeftLabel, revealHref, SEASON_PARAM, selectedWeek, stripTiles, weekInProgress } from "./week-view";
+import {
+  boardStatusLabel,
+  boardWeeks,
+  gamesLeftLabel,
+  movedSince,
+  POSTSEASON_PARAM,
+  revealHref,
+  SEASON_PARAM,
+  selectedView,
+  stripTiles,
+  weekInProgress,
+  type View,
+} from "./week-view";
 
 const ME = 1;
 
@@ -58,33 +71,90 @@ function row(id: number, rank: number): LeaderboardRow {
   };
 }
 
+/** The Week number on screen, or the board's name. */
+const named = (view: View) => (typeof view === "string" ? view : view.week.weekNumber);
+
 describe("the view the Leaderboard opens on", () => {
   const settled = [week(1, true), week(2, true)];
   const saturday = [week(1, true), week(2, true), week(3, false)];
 
   test("opens on the Week in progress while its games are going", () => {
-    expect(selectedWeek(saturday, undefined)?.week.weekNumber).toBe(3);
+    expect(named(selectedView(saturday, undefined, false))).toBe(3);
   });
 
   test("opens on Season once every Week is final", () => {
-    expect(selectedWeek(settled, undefined)).toBeNull();
+    expect(selectedView(settled, undefined, false)).toBe("season");
   });
 
   test("?week= still chooses any played Week", () => {
-    expect(selectedWeek(saturday, "1")?.week.weekNumber).toBe(1);
+    expect(named(selectedView(saturday, "1", false))).toBe(1);
   });
 
   test("?week=season holds Season even while a Week is in progress", () => {
-    expect(selectedWeek(saturday, SEASON_PARAM)).toBeNull();
+    expect(selectedView(saturday, SEASON_PARAM, false)).toBe("season");
   });
 
   test("a Week that has not been played falls back to the default", () => {
-    expect(selectedWeek(saturday, "9")?.week.weekNumber).toBe(3);
-    expect(selectedWeek(settled, "9")).toBeNull();
+    expect(named(selectedView(saturday, "9", false))).toBe(3);
+    expect(selectedView(settled, "9", false)).toBe("season");
   });
 
   test("only the latest Week can be in progress, so an old unfinished one does not take over", () => {
     expect(weekInProgress([week(1, false), week(2, true)])).toBeNull();
+  });
+});
+
+describe("the view once the Postseason is published", () => {
+  const through13 = [week(12, true), week(13, true)];
+
+  test("before Week 14 is published, opens on Season, and ?week=postseason is not there to ask for", () => {
+    expect(selectedView(through13, undefined, false)).toBe("season");
+    expect(selectedView(through13, POSTSEASON_PARAM, false)).toBe("season");
+  });
+
+  test("from Week 14's publish, before its Deadline, opens on Postseason", () => {
+    expect(selectedView(through13, undefined, true)).toBe("postseason");
+  });
+
+  test("while Week 14 is in progress, opens on it", () => {
+    expect(named(selectedView([...through13, week(14, false)], undefined, true))).toBe(14);
+  });
+
+  test("once Week 14 is final, opens on Postseason again", () => {
+    expect(selectedView([...through13, week(14, true)], undefined, true)).toBe("postseason");
+  });
+
+  test("?week=postseason and ?week=season each ask for their board, even with a Week in progress", () => {
+    const saturday = [...through13, week(14, false)];
+    expect(selectedView(saturday, POSTSEASON_PARAM, true)).toBe("postseason");
+    expect(selectedView(saturday, SEASON_PARAM, true)).toBe("season");
+  });
+});
+
+describe("each board's Weeks", () => {
+  const played = [week(12, true), week(13, true), week(14, true), week(15, false)];
+
+  test("Season is Weeks 1 to 13, Postseason every Week after", () => {
+    expect(boardWeeks(played, "season").map((w) => w.week.weekNumber)).toEqual([12, 13]);
+    expect(boardWeeks(played, "postseason").map((w) => w.week.weekNumber)).toEqual([14, 15]);
+  });
+
+  test("the header says how far each board has got", () => {
+    expect(boardStatusLabel("season", boardWeeks(played, "season"))).toBe("through Week 13");
+    expect(boardStatusLabel("postseason", boardWeeks(played, "postseason"))).toBe("Week 15 in progress");
+    expect(boardStatusLabel("postseason", [week(14, true)])).toBe("through Week 14");
+  });
+
+  test("the Postseason board is before Championship Week until its first Week is played, and Season before Week 1", () => {
+    expect(boardStatusLabel("postseason", [])).toBe("before Championship Week");
+    expect(boardStatusLabel("season", [])).toBe("before Week 1");
+  });
+
+  test("arrows are measured from the Week before the board's latest, and there are none with one Week played", () => {
+    expect(movedSince(boardWeeks(played, "season"))).toBe(12);
+    expect(movedSince(boardWeeks(played, "postseason"))).toBe(14);
+    expect(movedSince([week(14, true)])).toBeNull();
+    expect(movedSince([])).toBeNull();
   });
 });
 
@@ -97,7 +167,7 @@ describe("the tiles", () => {
   const tiles = stripTiles({
     year: 2026,
     played,
-    leaderboard: [row(2, 1), row(ME, 3)],
+    boards: { season: [row(2, 1), row(ME, 3)], postseason: null },
     viewerId: ME,
     shown: played[2],
   });
@@ -136,8 +206,44 @@ describe("the tiles", () => {
   });
 
   test("a viewer who was not on a Week's board gets its number alone", () => {
-    const [, only] = stripTiles({ year: 2026, played: [week(1, true, [score(2, 10)])], leaderboard: [], viewerId: ME, shown: null });
+    const [, only] = stripTiles({
+      year: 2026,
+      played: [week(1, true, [score(2, 10)])],
+      boards: { season: [], postseason: null },
+      viewerId: ME,
+      shown: "season",
+    });
     expect(only.label).toBe("Week 1");
+  });
+});
+
+describe("the tiles once the Postseason is published", () => {
+  const played = [week(13, true, [score(ME, 30)]), week(14, false, [score(ME, 10)])];
+  const tiles = (shown: View, postseason: LeaderboardRow[] | null = [row(2, 1), row(ME, 2)]) =>
+    stripTiles({ year: 2026, played, boards: { season: [row(ME, 1), row(2, 2)], postseason }, viewerId: ME, shown });
+
+  test("Postseason first, shaped like Season, then Season, then the Weeks newest first", () => {
+    const strip = tiles("postseason");
+    expect(strip.map((t) => t.title)).toEqual(["Postseason", "Season", "14", "13"]);
+    expect(strip.map((t) => t.caption)).toEqual(["2026", "2026", "Wk", "Wk"]);
+    expect(strip.map((t) => t.season)).toEqual([true, true, false, false]);
+  });
+
+  test("each board's tile shows the viewer's place on that board", () => {
+    const [post, season] = tiles("postseason");
+    expect([post.place, season.place]).toEqual(["2nd", "1st"]);
+    expect([post.label, season.label]).toEqual(["Postseason standings, you are 2nd", "Season standings, you are 1st"]);
+  });
+
+  test("links to ?week=postseason, and is current only when the Postseason board is on screen", () => {
+    expect(tiles("postseason")[0]).toMatchObject({ key: "postseason", href: "/leaderboard?week=postseason", current: true });
+    expect(tiles("postseason")[1].current).toBe(false);
+    expect(tiles("season").map((t) => t.current)).toEqual([false, true, false, false]);
+    expect(tiles(played[1]).map((t) => t.current)).toEqual([false, false, true, false]);
+  });
+
+  test("there is no Postseason tile before Week 14 is published", () => {
+    expect(tiles("season", null).map((t) => t.title)).toEqual(["Season", "14", "13"]);
   });
 });
 
@@ -166,8 +272,9 @@ describe("the Reveal card under a Week's standings", () => {
     expect(revealHref(week(2, true))).toBe("/leaderboard/reveal?week=2");
   });
 
-  test("Season and a Week in progress have no card", () => {
-    expect(revealHref(null)).toBeNull();
+  test("either board and a Week in progress have no card", () => {
+    expect(revealHref("season")).toBeNull();
+    expect(revealHref("postseason")).toBeNull();
     expect(revealHref(week(3, false))).toBeNull();
   });
 });

@@ -23,7 +23,7 @@ import { groupBoard, type BoardMember } from "@/lib/groups/memberships";
 import type { Commissioner } from "@/lib/members/authority";
 import { seasonEntries, weekEntries } from "@/lib/picks/picks";
 import { plural } from "@/lib/plural";
-import { regularSeasonChampions, scoreSeason, scoreWeek } from "@/lib/scoring";
+import { regularSeasonChampions, scoreSeason, scoreWeek, stretchOf, type Stretch } from "@/lib/scoring";
 import type * as engine from "@/lib/scoring/types";
 import {
   toGameView,
@@ -212,7 +212,12 @@ export interface SeasonResult {
   season: Season;
   /** Published Weeks whose Deadline has passed and in which someone on the group's board made a Pick, in week order. */
   weeks: GradedWeek[];
+  /** The Season board: Weeks 1 to 13, standing still from then on. */
   leaderboard: LeaderboardRow[];
+  /** The Postseason board: the Weeks after 13, from zero, so everyone is at 0, tied 1st, until one is played. */
+  postseason: LeaderboardRow[];
+  /** A Postseason Week is published, played or not: the Leaderboard offers, and opens on, the Postseason board. */
+  postseasonOpen: boolean;
   /** Null until Week 13 is settled. */
   champion: RegularSeasonChampion | null;
 }
@@ -358,12 +363,16 @@ function gradedWeekResult(
  * the Weeks one group played: the Leaderboard adds those up and the Reveal
  * offers exactly those.
  */
-async function playedWeeks(db: Db, season: Season, now: Date = new Date()): Promise<Week[]> {
+async function playedWeeks(db: Db, season: Season, now: Date = new Date()) {
   const published = await db.query.weeks.findMany({
     where: and(eq(weeks.seasonId, season.id), eq(weeks.published, true)),
     orderBy: [asc(weeks.weekNumber)],
   });
-  return published.filter((w) => deadlinePassed(w, now));
+  return {
+    played: published.filter((w) => deadlinePassed(w, now)),
+    // From the Postseason's first publish, before anyone has played it (#610).
+    postseasonOpen: published.some((w) => stretchOf(w.weekNumber) === "postseason"),
+  };
 }
 
 /** One grading pass over the season, before it is cut into the views screens ask for. */
@@ -373,6 +382,7 @@ interface SeasonPass {
   /** Every member the pass graded: `group`'s active members plus anyone since deactivated who still has Picks. */
   rows: BoardMember[];
   graded: engine.SeasonResult;
+  postseasonOpen: boolean;
   champion: { memberIds: string[]; points: number; corrected: boolean } | null;
 }
 
@@ -392,7 +402,7 @@ interface SeasonPass {
  * Week this group's.
  */
 async function groupWeeks(db: Db, season: Season, group: readonly BoardMember[], now: Date) {
-  const played = await playedWeeks(db, season, now);
+  const { played, postseasonOpen } = await playedWeeks(db, season, now);
   const weekIds = played.map((w) => w.id);
   const gameRows = weekIds.length ? await db.query.games.findMany({ where: inArray(games.weekId, weekIds) }) : [];
   const weekGames = played.map((week) => ({
@@ -403,6 +413,7 @@ async function groupWeeks(db: Db, season: Season, group: readonly BoardMember[],
   return {
     weekGames: weekGames.filter(({ week }) => boards.get(week.id)!.some((entry) => entry.picks.length > 0)),
     boards,
+    postseasonOpen,
   };
 }
 
@@ -425,49 +436,63 @@ function asTheFeedHadIt(game: Game): Game {
 async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPass> {
   // Neither read depends on the other, so the board waits for one round trip.
   const [season, group] = await Promise.all([activeSeason(db), groupBoard(db, groupId)]);
-  const { weekGames, boards } = await groupWeeks(db, season, group, now);
+  const { weekGames, boards, postseasonOpen } = await groupWeeks(db, season, group, now);
   const played = weekGames.map(({ week }) => week);
   // `seasonEntries` has already applied `roster` a Week at a time, so this is not a
   // fourth answer to who is on the board — it is the season-wide superset of those
   // boards, within this group: its active members plus anyone since deactivated
   // who still has Picks, so the grading has a name for every id it hands back,
   // and an empty season is a table of zeroes rather than an empty screen.
-  const onABoard = new Set(weekGames.flatMap(({ week }) => boards.get(week.id)!.map((m) => m.member.id)));
-  const rows = group.filter((m) => m.active || onABoard.has(m.id));
+  // The same rule, a stretch at a time, says who has a row on each of the two
+  // Leaderboards: someone who left during the regular season is not on the
+  // Postseason board at zero.
+  const onABoardIn = (stretch: Stretch) =>
+    new Set(
+      weekGames
+        .filter(({ week }) => stretchOf(week.weekNumber) === stretch)
+        .flatMap(({ week }) => boards.get(week.id)!.map((m) => String(m.member.id))),
+    );
+  const onABoard = { season: onABoardIn("season"), postseason: onABoardIn("postseason") };
+  const rows = group.filter((m) => m.active || onABoard.season.has(String(m.id)) || onABoard.postseason.has(String(m.id)));
   const engineMembers = rows.map(toEngineMember);
+  const stillIn = new Set(rows.filter((m) => m.active).map((m) => String(m.id)));
   const grade = (gameOf: (game: Game) => Game) =>
     scoreSeason(
       season.rules,
       weekGames.map(({ week, games: slateGames }) => toEngineWeek(week, slateGames.map(gameOf), boards.get(week.id)!, now)),
       engineMembers,
+      (member, stretch) => stillIn.has(member.id) || onABoard[stretch].has(member.id),
     );
 
   const graded = grade((game) => game);
   const candidates = rows.map((m, i) => ({ ...engineMembers[i], active: m.active }));
   const crowned = regularSeasonChampions(graded, candidates);
-  if (crowned.length === 0) return { season, played, rows, graded, champion: null };
+  if (crowned.length === 0) return { season, played, rows, graded, postseasonOpen, champion: null };
   // Only once there is a champion is the season graded a second time, on the
   // feed's finals, to see whether a correction is what crowned them.
   const fed = regularSeasonChampions(grade(asTheFeedHadIt), candidates).map((row) => row.memberId);
   const memberIds = crowned.map((row) => row.memberId);
   const corrected = fed.length !== memberIds.length || fed.some((id) => !memberIds.includes(id));
-  return { season, played, rows, graded, champion: { memberIds, points: crowned[0].totalPoints, corrected } };
+  return { season, played, rows, graded, postseasonOpen, champion: { memberIds, points: crowned[0].totalPoints, corrected } };
 }
 
 /** The Leaderboard and the played Weeks, as the read models screens take. */
-function seasonView({ season, played, rows, graded, champion }: SeasonPass): SeasonResult {
+function seasonView({ season, played, rows, graded, postseasonOpen, champion }: SeasonPass): SeasonResult {
   const byId = memberIndex(rows);
   const stillIn = new Set(rows.filter((m) => m.active).map((m) => m.id));
   // The engine answers in week numbers, which are unique within a season; nothing here leans on read order.
   const weekOf = new Map(played.map((w) => [w.weekNumber, w]));
+  const toRow = ({ memberId, ...rest }: engine.LeaderboardRow): LeaderboardRow => ({
+    member: byId.get(memberId)!,
+    active: stillIn.has(Number(memberId)),
+    ...rest,
+  });
   return {
     season,
     weeks: graded.weeks.map((result) => toGradedWeek(weekOf.get(result.weekNumber)!, result, byId)),
-    leaderboard: graded.leaderboard.map(({ memberId, ...rest }) => ({
-      member: byId.get(memberId)!,
-      active: stillIn.has(Number(memberId)),
-      ...rest,
-    })),
+    leaderboard: graded.leaderboard.map(toRow),
+    postseason: graded.postseason.map(toRow),
+    postseasonOpen,
     champion: champion && {
       members: champion.memberIds.map((id) => byId.get(id)!),
       points: champion.points,

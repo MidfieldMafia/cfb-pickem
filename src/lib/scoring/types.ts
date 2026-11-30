@@ -253,5 +253,8 @@ export interface LeaderboardRow {
 
 export interface SeasonResult {
   weeks: WeekResult[];
+  /** The Season board: Weeks 1 to 13 only, so it stands still from Week 13 on. */
   leaderboard: LeaderboardRow[];
+  /** The Postseason board: every Week after 13, from zero. Everyone at 0, tied 1st, before one is played. */
+  postseason: LeaderboardRow[];
 }
