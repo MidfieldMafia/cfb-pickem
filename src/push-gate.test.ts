@@ -141,6 +141,17 @@ describe("the gate on a docs-only branch", () => {
     expect(gate(COMMIT_AND_PUSH).status).toBe(0);
   });
 
+  it("lets a glossary entry through with an ADR, as a wayfinder grilling resolves", () => {
+    write("GLOSSARY.md");
+    write("docs/adr/0003-decision.md");
+    expect(gate(COMMIT_AND_PUSH).status).toBe(0);
+  });
+
+  it("still gates a GLOSSARY.md anywhere but the root", () => {
+    write("src/GLOSSARY.md");
+    expect(gate(COMMIT_AND_PUSH).status).toBe(2);
+  });
+
   it("still gates the same command when any change is outside docs/: committed, staged or untracked", () => {
     for (const stray of ["committed", "staged", "untracked"]) {
       write("docs/research/topic.md");
@@ -167,7 +178,7 @@ describe("the gate on a docs-only branch", () => {
 
   it("names the docs-only skip and the commit-then-push workaround when it blocks", () => {
     const { stderr } = gate("git push origin main");
-    expect(stderr).toContain("under docs/ skips the gate");
+    expect(stderr).toContain("under docs/ or is the root GLOSSARY.md skips the gate");
     expect(stderr).toContain("commit them first, then push as a separate command");
   });
 

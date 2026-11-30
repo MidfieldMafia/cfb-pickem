@@ -56,7 +56,10 @@ fi
 # A branch whose every change sits under docs/ (a prototype captured to
 # docs/prototypes/, research, an ADR) gives the four checks nothing to read, so
 # it goes through without them and without node_modules: capturing a canvas
-# used to cost an `npm ci` and a full build.
+# used to cost an `npm ci` and a full build. The root GLOSSARY.md counts as
+# docs too: domain-modeling keeps it there, beside docs/adr/, and nothing builds
+# or tests it, so a wayfinder grilling's glossary entry needs no `npm ci` either.
+# Other Markdown stays gated: tests read .claude/skills/ files.
 #
 # The hook runs before the whole command, so a command that commits and pushes
 # in one go has not committed yet when it is judged: reading only HEAD's commits
@@ -70,7 +73,7 @@ docs_only() {
   worktree=$(git -c core.quotePath=false diff --name-only HEAD 2>/dev/null) || return 1
   untracked=$(git -c core.quotePath=false ls-files --others --exclude-standard 2>/dev/null) || return 1
   changed=$(printf '%s\n%s\n%s\n' "$branch" "$worktree" "$untracked" | grep -v '^$')
-  [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qv '^docs/'
+  [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qvE '^(docs/|GLOSSARY\.md$)'
 }
 
 if docs_only; then
@@ -78,7 +81,7 @@ if docs_only; then
 fi
 
 if [ ! -d node_modules ]; then
-  echo "BLOCKED: no node_modules in $target -- run 'npm ci' first. A fresh worktree does not share it, and every server-seam suite and the build fail without it. A push whose every change is under docs/ skips the gate and needs none, but the gate only sees files that exist before the command runs: write and commit them first, then push as a separate command." >&2
+  echo "BLOCKED: no node_modules in $target -- run 'npm ci' first. A fresh worktree does not share it, and every server-seam suite and the build fail without it. A push whose every change is under docs/ or is the root GLOSSARY.md skips the gate and needs none, but the gate only sees files that exist before the command runs: write and commit them first, then push as a separate command." >&2
   exit 2
 fi
 
