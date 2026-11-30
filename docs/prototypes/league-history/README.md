@@ -1,4 +1,4 @@
-# Prototype: the League history page and its Records (#607)
+# Prototype: the League history page and its Records (#607), now "History & Records"
 
 Throwaway. Never merge this branch.
 

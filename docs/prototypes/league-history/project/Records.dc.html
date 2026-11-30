@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>League history: Records</title>
+<title>History &amp; Records: Records</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/saturdayslatedesignsystem/tokens.css">
 <link rel="stylesheet" href="ds/saturdayslatedesignsystem/components/bundle.css">
@@ -16,8 +16,8 @@ body{margin:0}
 a{color:var(--foreground)}a:hover{color:var(--primary)}
 </style>
 </helmet>
-<div style="width: 1160px; height: 868px; box-sizing: border-box; padding: 0 0 8px; display: flex; gap: 40px; background: #e9e4da; font-family: var(--font-sans);">
-  <sc-for list="{{phones}}" as="p" hint-placeholder-count="3">
+<div style="width: 360px; height: 868px; box-sizing: border-box; padding: 0 0 8px; display: flex; gap: 40px; background: #e9e4da; font-family: var(--font-sans);">
+  <sc-for list="{{phones}}" as="p" hint-placeholder-count="1">
     <div style="width: 360px; display: flex; flex-direction: column; gap: 8px;">
       <div style="height: 64px; box-sizing: border-box; padding-top: 8px;">
         <div style="font: 700 16px/22px var(--font-sans); color: #241f1a;">{{p.label}}</div>
@@ -51,10 +51,13 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
             </div>
           </sc-if>
           <sc-if value="{{p.isB}}" hint-placeholder-val="{{false}}">
-            <a href="History.dc.html" style="align-self: flex-start; min-height: 44px; margin: -6px 0 -12px 12px; display: inline-flex; align-items: center; gap: 2px; font: 600 14px/20px var(--font-sans); color: var(--primary); text-decoration: none;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-              Record book
-            </a>
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 16px;">
+              <a href="History.dc.html" style="align-self: flex-start; min-height: 44px; margin: -10px 0 -8px -4px; display: inline-flex; align-items: center; gap: 2px; font: 600 14px/20px var(--font-sans); color: var(--primary); text-decoration: none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                History &amp; Records
+              </a>
+              <h2 style="margin: 0; font: 900 24px/30px var(--font-display);">Records</h2>
+            </div>
           </sc-if>
             <section style="padding: 0 16px;">
               <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden;">
@@ -99,11 +102,9 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
   </sc-for>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":868}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":868}}'>
 var LOOKS = [
-  { key: 'A', label: 'A · A tile on the Leaderboard', sub: 'One row per record: its Week best beside its Season best', title: 'Leaderboard', headerSub: '2026 · History', nav: 'Leaderboard' },
-  { key: 'B', label: 'B · The record book', sub: 'The same rows; reached from the Record book page', title: 'Records', headerSub: 'Tailgate Twelve', nav: '' },
-  { key: 'C', label: 'C · The almanac', sub: 'The same rows; a tap opens the top three', title: 'Records', headerSub: 'Tailgate Twelve', nav: '' }
+  { key: 'B', label: 'Records', sub: 'Week best beside Season best; a dash where a record has no Week', title: 'History & Records', headerSub: 'Tailgate Twelve', nav: '' }
 ];
 var P = {
   Sam: { flag: 'pine', pattern: 'sash', patternColor: 'gold', pole: 'tan', bg: 'auto' },

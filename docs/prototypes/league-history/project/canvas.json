@@ -4,7 +4,7 @@
     "v": 1,
     "at": "2026-11-30T19:00:00Z"
   },
-  "title": "League history",
+  "title": "History & Records",
   "launch": {
     "view": "canvas"
   },
@@ -13,88 +13,56 @@
     "Main.dc.html": {
       "x": 0,
       "y": 0,
-      "w": 1160,
+      "w": 1560,
       "h": 868,
-      "title": "Getting there · where each direction puts the way in"
+      "title": "The ways in · the champion card, the Season board once the card is gone, the pennant menu, You"
     },
     "History.dc.html": {
       "x": 0,
       "y": 988,
       "w": 1160,
       "h": 868,
-      "title": "The page today · one season, the Postseason still being played"
+      "title": "History & Records · today, a later season, Past champions"
     },
     "Records.dc.html": {
       "x": 0,
       "y": 1976,
-      "w": 1160,
+      "w": 360,
       "h": 868,
-      "title": "Records · Week best beside Season best, a shared record, one held by a member who left"
-    },
-    "Fit.dc.html": {
-      "x": 0,
-      "y": 2964,
-      "w": 760,
-      "h": 868,
-      "title": "Records without a Week best · a dash, or only the columns that fit"
+      "title": "Records"
     }
   },
   "order": [
     "Main.dc.html",
     "History.dc.html",
-    "Records.dc.html",
-    "Fit.dc.html"
+    "Records.dc.html"
   ],
   "noteOrder": [
     "title",
     "how",
-    "a",
-    "b",
-    "c",
     "q"
   ],
   "notes": {
     "title": {
       "x": 0,
       "y": -300,
-      "text": "League history: pick a column",
+      "text": "History & Records: the picked direction",
       "kind": "title1",
-      "maxW": 1160
+      "maxW": 1560
     },
     "how": {
-      "x": 1240,
+      "x": 1640,
       "y": 0,
       "w": 400,
       "fill": "gray",
-      "text": "Each board is one screen; each column is one direction, the same in every board. Read a column top to bottom: how you get there, the page as it reads during Week 14, then Records.\n\nHistory is per group, like the Leaderboard: a group's own champions and records, its own members.\n\nMembers and numbers are samples (10 points a correct Pick, Lock doubles). Only 2026 exists, so every direction has to read well with one season and the Postseason Champion not yet crowned."
-    },
-    "a": {
-      "x": 1240,
-      "y": 560,
-      "w": 400,
-      "fill": "orange",
-      "text": "A · A tile on the Leaderboard. History is another board: a History tile after Postseason and Season in the strip. The page is two tabs, Champions and Records, in plain rows like the standings table: one row per title per season, one row per record.\n\nBuild: a strip tile, /leaderboard/history with a ?tab. Smallest build; no new place in the app to learn."
-    },
-    "b": {
-      "x": 1240,
-      "y": 1120,
-      "w": 400,
-      "fill": "green",
-      "text": "B · The record book. A row in the pennant menu, \"Record book\", opens its own page. Each season is a program page: the rust double rules of the champion card, the two champions side by side, the empty one dotted until it is decided. Records are plaques: the figure big in Chivo, who holds it under it.\n\nBuild: /history and /history/records, a menu row, and the champion card links to it."
-    },
-    "c": {
-      "x": 1240,
-      "y": 1680,
-      "w": 400,
-      "fill": "teal",
-      "text": "C · The almanac. The champion card gets a \"League history\" line, and the You screen a row. Champions are a table, a season per row, Regular Season and Postseason as columns, so ten seasons still fit one screen. Records are one table too, Record | Week | Season, like the old spreadsheet; tapping a record shows its top three, ties sharing a place.\n\nBuild: as B, plus the top three behind each record."
+      "text": "B's page with every way in Jonah wanted (2026-11-30). History & Records is per group, like the Leaderboard: a group's own champions and records, its own members.\n\nWays in: the champion card's link; the Season board (/leaderboard?week=season) takes a link under its standings once the card is hidden or gone; a row in the pennant menu; a link under each group on You. No tile in the strip.\n\nMembers and numbers are samples (10 points a correct Pick, Lock doubles)."
     },
     "q": {
-      "x": 840,
-      "y": 2964,
+      "x": 1240,
+      "y": 988,
       "w": 400,
       "fill": "purple",
-      "text": "Settled since the first draw (2026-11-30):\n\n• Records: Weekly Score (Week and Season), Tiebreaker Guess (closest in a Week; lowest average miss in a Season), Weekly Wins, Lock record and win % (Season only). No Pick streak, no \"worst\" records, no favourite or underdog bots.\n\n• Season means the regular season. Postseason records wait on how the postseason maps onto Weeks.\n\n• An average or a win % counts only members who played 70% of the season's Weeks.\n\n• A member who left keeps their record, marked \"left the group\". A tie lists everyone.\n\nStill open: the name (the glossary avoids \"League\") and the dash against only-what-fits (the board on the left)."
+      "text": "Settled (2026-11-30):\n\n• The featured box is the current season: a new season takes it as soon as its first Week is played, both champions dotted until crowned (option a). Past champions, newest first, behind a button that appears once a second season has started.\n\n• Records: Weekly Score (Week and Season), Tiebreaker Guess (closest in a Week; lowest average miss in a Season), Weekly Wins, Lock record and win % (Season only, a dash in the Week column). No Pick streak, no \"worst\" records, no favourite or underdog bots.\n\n• Season means the regular season. An average or a win % needs 70% of its Weeks played. A member who left keeps their record, marked \"left the group\"; a tie lists everyone.\n\n• A member's own stats are a separate page: Prototype: a member's stats profile."
     }
   },
   "designSystems": [
