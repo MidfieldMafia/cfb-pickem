@@ -155,7 +155,9 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             <>
               {championCard ? (
                 <div className="pb-4">
+                  {/* Keyed by group, so a ✕ tapped in one group does not hide another's card after a switch. */}
                   <ChampionCard
+                    key={choice.current.id}
                     champion={championCard}
                     onDismiss={championCardDismissAction.bind(null, choice.current.id)}
                   />

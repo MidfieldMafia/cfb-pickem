@@ -75,7 +75,11 @@ describe("dismissing", () => {
     expect(await db.select().from(championCardDismissals)).toEqual([]);
 
     await dismissedFromAction(route, family.id);
+    await dismissedFromAction(route, family.id);
     expect(await championCardDismissed(db, grandma.id, family.id, season.id)).toBe(true);
+    expect(await db.select().from(championCardDismissals)).toEqual([
+      { memberId: grandma.id, groupId: family.id, seasonId: season.id, dismissedAt: SUNDAY },
+    ]);
   });
 });
 
