@@ -36,8 +36,10 @@
   body:has([data-own-scroll]) { height: 100%; }
 }
 
-/* The Rivalry Week band under the launch Wordmark (#588). The launch screen
-   paints before any layout has read the Week, so it shows the Look the member
-   screens last remembered, which LAUNCH_GUARD puts on <html data-look>.
-   Outside the base layer, so it outranks the band's own `flex` utility. */
-html:not([data-look="rivalry"]) .launch-look { display: none; }
+/* The Look's band under the launch Wordmark (#588, #614). The launch screen
+   paints before any layout has read the Week, so it renders one strip per Look
+   (LaunchLookStrips) and shows only the one for the Look the member screens
+   last remembered, which LAUNCH_GUARD puts on <html data-look>. Outside the
+   base layer, so it outranks the band's own `flex` utility. */
+html:not([data-look="rivalry"]) .launch-look[data-look="rivalry"],
+html:not([data-look="championship"]) .launch-look[data-look="championship"] { display: none; }

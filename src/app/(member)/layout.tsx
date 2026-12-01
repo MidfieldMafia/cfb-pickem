@@ -22,7 +22,7 @@ import { championSheetSeenAction } from "./actions";
  * the URLs are unchanged, and the welcome and install pages stay outside it
  * because a first visit has nowhere else to go yet. The What's new modal
  * mounts here for the same reason, and so does the Week's Look: read here once,
- * each screen puts its `RivalryBand` under its own header. The Regular Season
+ * each screen puts its `WeekLookBand` under its own header. The Regular Season
  * Champion's celebration sheet (#592) opens here too, on whichever member
  * screen is opened first once Week 13 is settled, until it is seen.
  *

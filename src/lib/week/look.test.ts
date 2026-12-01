@@ -46,3 +46,24 @@ describe("weekLook", () => {
     expect(weekLook(null, BEFORE_KICKOFF)).toBeNull();
   });
 });
+
+describe("weekLook in Championship Week", () => {
+  it("wears the Championship Week Look for 2026 Week 14", () => {
+    expect(weekLook(slate(2026, 14), BEFORE_KICKOFF)).toBe("championship");
+  });
+
+  it("is off once Week 14 is settled", () => {
+    const final = gameRow({ status: "final", homeScore: 24, awayScore: 17 });
+    expect(weekLook(slate(2026, 14, [final]), AFTER_KICKOFF)).toBeNull();
+  });
+
+  it("is off for a Week 14 that is not published", () => {
+    const draft = { ...slate(2026, 14), week: { weekNumber: 14, published: false } };
+    expect(weekLook(draft, BEFORE_KICKOFF)).toBeNull();
+  });
+
+  it("is off for Week 14 of another season, and leaves Week 13 its Rivalry Week Look", () => {
+    expect(weekLook(slate(2027, 14), BEFORE_KICKOFF)).toBeNull();
+    expect(weekLook(slate(2026, 13), BEFORE_KICKOFF)).toBe("rivalry");
+  });
+});

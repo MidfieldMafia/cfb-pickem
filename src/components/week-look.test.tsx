@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
 /**
- * The Rivalry Week band (#588) shows only while the member layout hands down
- * the Look, and the launch screen learns the Look from what the member screens
- * last remembered. Plain DOM reads, as `live-board.test.tsx` explains.
+ * The Week's Look band (#588, #614) shows only while the member layout hands
+ * down the Look, and the launch screen learns the Look from what the member
+ * screens last remembered. Plain DOM reads, as `live-board.test.tsx` explains.
  */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import { LOOK_KEY } from "@/lib/launch";
-import { RivalryBand, RivalryTitle, WeekLookProvider } from "./week-look";
+import { LaunchLookStrips, RivalryTitle, WeekLookBand, WeekLookProvider } from "./week-look";
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
 });
 
-describe("RivalryBand", () => {
+describe("WeekLookBand", () => {
   test("reads RIVALRY WEEK between two hidden hairlines while the Look is on", () => {
     const { container } = render(
       <WeekLookProvider look="rivalry">
-        <RivalryBand />
+        <WeekLookBand />
       </WeekLookProvider>,
     );
     expect(container.textContent).toBe("Rivalry Week");
@@ -26,11 +26,23 @@ describe("RivalryBand", () => {
     expect(localStorage.getItem(LOOK_KEY)).toBe("rivalry");
   });
 
+  test("reads CHAMPIONSHIP WEEK, on the same strip, in Championship Week", () => {
+    const { container } = render(
+      <WeekLookProvider look="championship">
+        <WeekLookBand />
+      </WeekLookProvider>,
+    );
+    expect(container.textContent).toBe("Championship Week");
+    expect(container.querySelectorAll('[aria-hidden="true"]').length).toBe(2);
+    expect(container.firstElementChild?.className).toContain("bg-secondary");
+    expect(localStorage.getItem(LOOK_KEY)).toBe("championship");
+  });
+
   test("renders nothing, and forgets the Look, while it is off", () => {
     localStorage.setItem(LOOK_KEY, "rivalry");
     const { container } = render(
       <WeekLookProvider look={null}>
-        <RivalryBand />
+        <WeekLookBand />
       </WeekLookProvider>,
     );
     expect(container.innerHTML).toBe("");
@@ -38,8 +50,20 @@ describe("RivalryBand", () => {
   });
 
   test("renders nothing outside the member layout", () => {
-    const { container } = render(<RivalryBand />);
+    const { container } = render(<WeekLookBand />);
     expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("LaunchLookStrips", () => {
+  test("renders one strip per Look, each marked with the Look it reads, for the CSS to pick from", () => {
+    const { container } = render(<LaunchLookStrips className="w-full" />);
+    const strips = [...container.querySelectorAll(".launch-look")];
+    expect(strips.map((s) => [s.getAttribute("data-look"), s.textContent])).toEqual([
+      ["rivalry", "Rivalry Week"],
+      ["championship", "Championship Week"],
+    ]);
+    expect(strips.every((s) => s.className.includes("w-full"))).toBe(true);
   });
 });
 
