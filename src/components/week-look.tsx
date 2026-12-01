@@ -4,7 +4,7 @@ import { Trophy } from "lucide-react";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { LOOK_KEY } from "@/lib/launch";
 import { WEEK_LOOKS, type WeekLook } from "@/lib/week/look";
-import { rivalryOf } from "@/lib/week/rivalry";
+import { billingOf } from "@/lib/week/billing";
 
 /**
  * The Week's Look (`weekLook`), read once by the member layout and handed to
@@ -80,11 +80,14 @@ export function WeekLookBand({ className = "" }: { className?: string }) {
 }
 
 /**
- * A rivalry game's name, billed above the matchup while the Rivalry Week Look
- * is on (#591), with "For the <trophy>" under it when the game has one. On
+ * What a game is billed as above the matchup while the Week wears a Look
+ * (`billingOf`): a rivalry's name in Rivalry Week (#591), with "For the
+ * <trophy>" under it when the game has one, or a conference championship's
+ * short title in Championship Week (#615), which never has a trophy line. On
  * Picks it is ruled above and below with the rust double rule; on the game
- * sheet it is the headline, larger and unruled. Nothing renders for an
- * ordinary game or while the Look is off.
+ * sheet it is the headline, larger and unruled. A title too long for a phone
+ * wraps balanced. Nothing renders for a game the Look does not bill, or while
+ * the Look is off.
  */
 export function RivalryTitle({
   game,
@@ -93,8 +96,8 @@ export function RivalryTitle({
   game: { awayTeam: string; homeTeam: string };
   variant: "picks" | "sheet";
 }) {
-  const rivalry = rivalryOf(useWeekLook(), game);
-  if (!rivalry) return null;
+  const billing = billingOf(useWeekLook(), game);
+  if (!billing) return null;
   const picks = variant === "picks";
   return (
     <div
@@ -103,14 +106,14 @@ export function RivalryTitle({
       }`}
     >
       <span
-        className={`font-display font-black text-foreground ${picks ? "text-[26px] leading-8" : "text-[28px] leading-[34px]"}`}
+        className={`font-display font-black text-balance text-foreground ${picks ? "text-[26px] leading-8" : "text-[28px] leading-[34px]"}`}
       >
-        {rivalry.name}
+        {billing.name}
       </span>
-      {rivalry.trophy ? (
+      {billing.trophy ? (
         <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
           <Trophy size={14} aria-hidden />
-          For the {rivalry.trophy}
+          For the {billing.trophy}
         </span>
       ) : null}
     </div>

@@ -7,6 +7,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import { LOOK_KEY } from "@/lib/launch";
+import type { WeekLook } from "@/lib/week/look";
 import { LaunchLookStrips, RivalryTitle, WeekLookBand, WeekLookProvider } from "./week-look";
 
 afterEach(() => {
@@ -69,7 +70,7 @@ describe("LaunchLookStrips", () => {
 
 describe("RivalryTitle", () => {
   const eggBowl = { awayTeam: "Mississippi State", homeTeam: "Ole Miss" };
-  const inLook = (look: "rivalry" | null, game: { awayTeam: string; homeTeam: string }, variant: "picks" | "sheet") =>
+  const inLook = (look: WeekLook | null, game: { awayTeam: string; homeTeam: string }, variant: "picks" | "sheet") =>
     render(
       <WeekLookProvider look={look}>
         <RivalryTitle game={game} variant={variant} />
@@ -97,5 +98,39 @@ describe("RivalryTitle", () => {
     expect(inLook("rivalry", { awayTeam: "Oklahoma", homeTeam: "Michigan" }, "picks").innerHTML).toBe("");
     cleanup();
     expect(inLook(null, eggBowl, "sheet").innerHTML).toBe("");
+  });
+
+  const sec = { awayTeam: "Texas", homeTeam: "Georgia" };
+
+  test("bills a championship game by its short title on Picks, between the double rules, in Championship Week", () => {
+    const container = inLook("championship", sec, "picks");
+    expect(container.textContent).toBe("SEC Championship");
+    expect(container.firstElementChild?.className).toContain("border-double");
+  });
+
+  test("heads the game sheet with the championship's title alone", () => {
+    const container = inLook("championship", sec, "sheet");
+    expect(container.textContent).toBe("SEC Championship");
+    expect(container.firstElementChild?.className).not.toContain("border");
+  });
+
+  test("shows nothing for a championship pair under the Rivalry Week Look, or with no Look", () => {
+    expect(inLook("rivalry", sec, "picks").innerHTML).toBe("");
+    cleanup();
+    expect(inLook(null, sec, "sheet").innerHTML).toBe("");
+  });
+
+  test("shows no championship game a trophy line, while a rivalry with a trophy still has one", () => {
+    const bigTen = inLook("championship", { awayTeam: "Indiana", homeTeam: "UCLA" }, "sheet");
+    expect(bigTen.textContent).toBe("Big Ten Championship");
+    expect(bigTen.querySelector("svg")).toBeNull();
+    cleanup();
+    expect(inLook("rivalry", eggBowl, "sheet").textContent).toContain("For the Golden Egg");
+  });
+
+  test("balances a long title that wraps on a phone", () => {
+    const container = inLook("championship", { awayTeam: "Jacksonville State", homeTeam: "Liberty" }, "picks");
+    expect(container.textContent).toBe("Conference USA Championship");
+    expect(container.querySelector("span")?.className).toContain("text-balance");
   });
 });

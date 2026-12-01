@@ -14,7 +14,7 @@ export interface Rivalry {
 }
 
 /** The two schools as one key, whichever is at home. */
-const pairKey = (a: string, b: string) => [a, b].sort().join("\n");
+export const pairKey = (a: string, b: string) => [a, b].sort().join("\n");
 
 const BY_PAIR: ReadonlyMap<string, Rivalry> = new Map(
   rivalries.map((r) => [pairKey(r.home, r.away), { name: r.rivalry, trophy: r.trophy }]),
