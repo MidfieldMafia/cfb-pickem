@@ -27,6 +27,7 @@ import {
   slateFor,
   SlatePublished,
   activeSeason,
+  weekParam,
 } from "./slate";
 import { voidGame } from "@/lib/results/writes";
 
@@ -269,6 +270,21 @@ describe("slate builder", () => {
     rows = await byTeam();
     expect(rows.Michigan).toMatchObject({ spread: "Michigan -7", homeRank: null, awayRank: null });
     expect((await slateFor(db, week.id)).deadline?.toISOString()).toBe("2026-09-12T16:00:00.000Z");
+  });
+});
+
+describe("which Weeks exist", () => {
+  test("the postseason runs to Week 18, the National Championship's (#621)", async () => {
+    const { db, jonah } = await setup();
+
+    expect((await openWeek(db, jonah, 15)).weekNumber).toBe(15);
+    expect((await openWeek(db, jonah, 18)).weekNumber).toBe(18);
+    await expect(openWeek(db, jonah, 19)).rejects.toThrow("Week must be between 1 and 18.");
+  });
+
+  test("a screen asked for Week 18 opens it, and one asked for Week 19 falls back to its default", () => {
+    expect(weekParam("18")).toBe(18);
+    expect(weekParam("19")).toBeUndefined();
   });
 });
 

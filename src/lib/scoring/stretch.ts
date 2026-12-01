@@ -6,8 +6,8 @@
 
 /**
  * The last regular-season Week: Week 13, fixed for 2026 (#586). Nothing else
- * marks it. `MAX_WEEK_NUMBER` stays 15, and the feed is read for the regular
- * season only, so the app has no other way to know which Week ends it.
+ * in CFBD's data marks it: its regular season runs past it, to Championship
+ * Week and Army–Navy, so the app has no other way to know which Week ends it.
  */
 export const REGULAR_SEASON_FINAL_WEEK = 13;
 

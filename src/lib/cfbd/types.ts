@@ -58,6 +58,8 @@ export interface CfbdLine {
 
 export interface CfbdBettingGame {
   id: number;
+  /** ISO 8601 kickoff: how a postseason Week keeps only its own games. */
+  startDate: string;
   homeTeamId: number;
   awayTeamId: number;
   lines: CfbdLine[];
@@ -89,6 +91,8 @@ export interface CfbdTeamStat {
 /** GET /games/media: one row per game per outlet. */
 export interface CfbdGameMedia {
   id: number;
+  /** ISO 8601 kickoff, as `startDate` is on `/games`. */
+  startTime: string;
   mediaType: string;
   outlet: string;
 }
@@ -116,6 +120,8 @@ export interface CfbdVenue {
 /** GET /games/weather: the forecast (or observation) for one game. Paid tier. */
 export interface CfbdGameWeather {
   id: number;
+  /** ISO 8601 kickoff, as `startDate` is on `/games`. */
+  startTime: string;
   gameIndoors: boolean | null;
   /** Degrees Fahrenheit. */
   temperature: number | null;
@@ -309,6 +315,10 @@ export interface CfbdRosterPlayer {
   position: string | null;
 }
 
+/**
+ * One app Week of a season. `week` is the app's Week number, not CFBD's: the
+ * live client maps it (`cfbdWeekOf`), so Weeks 15 to 18 read CFBD's postseason.
+ */
 export interface WeekQuery {
   year: number;
   week: number;
@@ -319,7 +329,7 @@ export interface WeekQuery {
  * HTTP; tests replay recorded responses. One method per endpoint.
  */
 export interface CfbdClient {
-  /** GET /games for a regular-season week, FBS classification. */
+  /** GET /games for one app Week, FBS classification. */
   games(query: WeekQuery): Promise<CfbdGame[]>;
   /**
    * GET /scoreboard, FBS classification: the week being played, live. The one
@@ -333,19 +343,19 @@ export interface CfbdClient {
    */
   livePlays(gameId: number): Promise<CfbdLiveGame>;
   /**
-   * GET /games/teams for a regular-season week, FBS classification: every
+   * GET /games/teams for one app Week, FBS classification: every
    * final game's team box score in one call, `[]` until any is published.
    * Metered, and never cached: the stats gate's claim is its bound, and a
    * cached `[]` would outlast the retry. See `refreshStatsIfStale`.
    */
   gameTeamStats(query: WeekQuery): Promise<CfbdGameTeamStats[]>;
-  /** GET /games/players for a regular-season week, FBS classification: ~2.5 MB for a whole week. Never cached, as above. */
+  /** GET /games/players for one app Week, FBS classification: ~2.5 MB for a whole week. Never cached, as above. */
   gamePlayerStats(query: WeekQuery): Promise<CfbdGamePlayerStats[]>;
   /** GET /roster for a season, every team: ~9 MB, fetched once a season and kept in Neon. */
   roster(year: number): Promise<CfbdRosterPlayer[]>;
   /** GET /rankings for a season: every poll week published so far. */
   rankings(year: number): Promise<CfbdPollWeek[]>;
-  /** GET /lines for a regular-season week. */
+  /** GET /lines for one app Week. */
   lines(query: WeekQuery): Promise<CfbdBettingGame[]>;
   /** GET /games for the whole regular season, FBS classification: the source of points for and against. */
   seasonGames(year: number): Promise<CfbdGame[]>;
@@ -353,12 +363,12 @@ export interface CfbdClient {
   records(year: number): Promise<CfbdTeamRecord[]>;
   /** GET /stats/season for a season. */
   teamStats(year: number): Promise<CfbdTeamStat[]>;
-  /** GET /games/media for a regular-season week. */
+  /** GET /games/media for one app Week. */
   media(query: WeekQuery): Promise<CfbdGameMedia[]>;
-  /** GET /metrics/wp/pregame for a regular-season week. */
+  /** GET /metrics/wp/pregame for one app Week. */
   pregameWinProbability(query: WeekQuery): Promise<CfbdPregameWinProbability[]>;
   /** GET /venues: every venue the API knows. */
   venues(): Promise<CfbdVenue[]>;
-  /** GET /games/weather for a regular-season week. */
+  /** GET /games/weather for one app Week. */
   weather(query: WeekQuery): Promise<CfbdGameWeather[]>;
 }

@@ -1,5 +1,6 @@
 import { Refusal } from "@/lib/refusal";
 import type { CfbdClient, WeekQuery } from "./types";
+import { cfbdWeekOf, inWeek } from "./weeks";
 
 const CFBD_BASE_URL = "https://api.collegefootballdata.com";
 
@@ -68,26 +69,48 @@ export function httpCfbd(apiKey: string, fetchImpl: typeof fetch = fetch): CfbdC
     return (await response.json()) as T;
   }
 
-  const regular = ({ year, week }: WeekQuery) => ({ year, week, seasonType: "regular" });
+  /**
+   * A week-scoped read: the app Week's CFBD week, and, for a postseason Week,
+   * only the rows kicking off inside its dates. The rows that carry no kickoff
+   * (win probability, box scores) come back whole; their callers key them by
+   * the Week's own games, so another Week's rows are never read.
+   */
+  async function weekly<T>(
+    path: string,
+    q: WeekQuery,
+    extra: Record<string, string> = {},
+    kickoff?: (row: T) => string,
+    signal?: AbortSignal,
+  ): Promise<T[]> {
+    const cfbdWeek = cfbdWeekOf(q);
+    const rows = await get<T[]>(
+      path,
+      { year: q.year, week: cfbdWeek.week, seasonType: cfbdWeek.seasonType, ...extra },
+      signal,
+    );
+    return kickoff ? rows.filter((row) => inWeek(cfbdWeek, kickoff(row))) : rows;
+  }
+
+  const fbs = { classification: "fbs" };
 
   return {
-    games: (q) => get("/games", { ...regular(q), classification: "fbs" }),
+    games: (q) => weekly("/games", q, fbs, (g) => g.startDate),
     // No year or week: the endpoint has neither, and answers the week being played.
     scoreboard: () => get("/scoreboard", { classification: "fbs" }),
     livePlays: (gameId) => get("/live/plays", { gameId }, AbortSignal.timeout(LIVE_PLAYS_TIMEOUT_MS)),
     gameTeamStats: (q) =>
-      get("/games/teams", { ...regular(q), classification: "fbs" }, AbortSignal.timeout(STATS_TIMEOUT_MS)),
+      weekly("/games/teams", q, fbs, undefined, AbortSignal.timeout(STATS_TIMEOUT_MS)),
     gamePlayerStats: (q) =>
-      get("/games/players", { ...regular(q), classification: "fbs" }, AbortSignal.timeout(STATS_TIMEOUT_MS)),
+      weekly("/games/players", q, fbs, undefined, AbortSignal.timeout(STATS_TIMEOUT_MS)),
     roster: (year) => get("/roster", { year }, AbortSignal.timeout(STATS_TIMEOUT_MS)),
     rankings: (year) => get("/rankings", { year, seasonType: "regular" }),
-    lines: (q) => get("/lines", regular(q)),
+    lines: (q) => weekly("/lines", q, {}, (g) => g.startDate),
     seasonGames: (year) => get("/games", { year, seasonType: "regular", classification: "fbs" }),
     records: (year) => get("/records", { year }),
     teamStats: (year) => get("/stats/season", { year }),
-    media: (q) => get("/games/media", regular(q)),
-    pregameWinProbability: (q) => get("/metrics/wp/pregame", regular(q)),
+    media: (q) => weekly("/games/media", q, {}, (m) => m.startTime),
+    pregameWinProbability: (q) => weekly("/metrics/wp/pregame", q),
     venues: () => get("/venues"),
-    weather: (q) => get("/games/weather", regular(q)),
+    weather: (q) => weekly("/games/weather", q, {}, (w) => w.startTime),
   };
 }
