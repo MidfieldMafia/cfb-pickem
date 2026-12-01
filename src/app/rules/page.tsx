@@ -8,7 +8,7 @@ import { currentChatUnread } from "@/lib/chat/current";
 
 import { MemberMenu } from "@/components/member-menu";
 
-import { currentManageHref } from "@/lib/groups/current";
+import { currentHistoryHref, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { safeInteger } from "@/lib/parse";
 import { picksOpenFor } from "@/lib/picks/picks";
@@ -53,7 +53,7 @@ export default async function HowToPlay({
         <AppHeader
           title="How to play"
           sub={`${season.year} season`}
-          right={<MemberMenu member={member} manage={await currentManageHref()} />}
+          right={<MemberMenu member={member} manage={await currentManageHref()} history={await currentHistoryHref()} />}
         />
 
         <div className="flex flex-col gap-3 px-4">
