@@ -23,7 +23,7 @@ import { groupBoard, type BoardMember } from "@/lib/groups/memberships";
 import type { Commissioner } from "@/lib/members/authority";
 import { seasonEntries, weekEntries } from "@/lib/picks/picks";
 import { plural } from "@/lib/plural";
-import { regularSeasonChampions, scoreSeason, scoreWeek, stretchOf, type Stretch } from "@/lib/scoring";
+import { regularSeasonChampions, scoreSeason, scoreWeek, stretchOf, type ChampionCandidate, type Stretch } from "@/lib/scoring";
 import type * as engine from "@/lib/scoring/types";
 import {
   toGameView,
@@ -434,9 +434,14 @@ function asTheFeedHadIt(game: Game): Game {
   return feedFinal ? { ...game, overrideHomeScore: null, overrideAwayScore: null } : game;
 }
 
-async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPass> {
+/**
+ * The reads behind one season's grading for a group, and the grading itself
+ * as a function of how each Game is taken, so a second pass on the feed's own
+ * finals costs no further reads.
+ */
+async function seasonGrader(db: Db, groupId: number, now: Date, inSeason?: Season) {
   // Neither read depends on the other, so the board waits for one round trip.
-  const [season, group] = await Promise.all([activeSeason(db), groupBoard(db, groupId)]);
+  const [season, group] = await Promise.all([inSeason ?? activeSeason(db), groupBoard(db, groupId)]);
   const { weekGames, boards, postseasonOpen } = await groupWeeks(db, season, group, now);
   const played = weekGames.map(({ week }) => week);
   // `seasonEntries` has already applied `roster` a Week at a time, so this is not a
@@ -465,8 +470,13 @@ async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPa
       (member, stretch) => stillIn.has(member.id) || onABoard[stretch].has(member.id),
     );
 
+  const candidates: ChampionCandidate[] = rows.map((m, i) => ({ ...engineMembers[i], active: m.active }));
+  return { season, played, rows, postseasonOpen, candidates, grade };
+}
+
+async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPass> {
+  const { season, played, rows, postseasonOpen, candidates, grade } = await seasonGrader(db, groupId, now);
   const graded = grade((game) => game);
-  const candidates = rows.map((m, i) => ({ ...engineMembers[i], active: m.active }));
   const crowned = regularSeasonChampions(graded, candidates);
   if (crowned.length === 0) return { season, played, rows, graded, postseasonOpen, champion: null };
   // Only once there is a champion is the season graded a second time, on the
@@ -475,6 +485,27 @@ async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPa
   const memberIds = crowned.map((row) => row.memberId);
   const corrected = fed.length !== memberIds.length || fed.some((id) => !memberIds.includes(id));
   return { season, played, rows, graded, postseasonOpen, champion: { memberIds, points: crowned[0].totalPoints, corrected } };
+}
+
+/** One season as a group played it, in the shape `history/seasons` takes. */
+export interface GroupSeasonGrading {
+  year: number;
+  /** The group's grading, of the Weeks it played whose Deadline has passed. */
+  graded: engine.SeasonResult;
+  /** Everyone graded, and whether they are still in the group. */
+  candidates: ChampionCandidate[];
+  /** Each graded member by the engine's id. */
+  named: Map<string, ScoredMember>;
+}
+
+/**
+ * Any season graded for `groupId`, not only the active one: History & Records
+ * reads every season this way and crowns each through `regularSeasonChampions`
+ * itself. One pass on the effective results, the Leaderboard's.
+ */
+export async function groupSeasonGrading(db: Db, groupId: number, season: Season, now: Date = new Date()): Promise<GroupSeasonGrading> {
+  const { rows, candidates, grade } = await seasonGrader(db, groupId, now, season);
+  return { year: season.year, graded: grade((game) => game), candidates, named: memberIndex(rows) };
 }
 
 /** The Leaderboard and the played Weeks, as the read models screens take. */

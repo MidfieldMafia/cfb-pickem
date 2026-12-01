@@ -58,7 +58,7 @@ export function guessLabel(score: Pick<WeeklyScore, "tiebreakerGuess" | "tiebrea
 }
 
 /** "a", "a and b", "a, b and c". */
-function andJoin(items: string[]): string {
+export function andJoin(items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }

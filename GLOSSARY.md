@@ -122,6 +122,10 @@ _Avoid_: National champion, season champion
 A member who can still finish first on a board before its last Week kicks off (Week 13 for the Season board, the national championship's Week for the Postseason board): their points on that board plus the last Week's max possible Weekly Score reach the points of the leader still in the group. Everyone tied for first is alive, and the mark does not predict tiebreakers. Shown as a rust "Still alive" line under the name on the Leaderboard, or "Clinched the title" when one member is left; hidden when more than half the group is alive. Members who have left the group are never marked.
 _Avoid_: In the hunt, in contention
 
+**History & Records**:
+A group's page of its past champions and its Records: the season being played in a featured box, its Regular Season and Postseason Champions (TBD until crowned), and every finished season under Past champions. Only seasons played in the app, 2026 on.
+_Avoid_: League history, Hall of fame
+
 ### The app
 
 **Theme**:
