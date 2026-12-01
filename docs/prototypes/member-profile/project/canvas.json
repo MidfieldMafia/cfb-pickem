@@ -1,0 +1,69 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-30T21:00:00Z"
+  },
+  "title": "Member stats profile",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1160,
+      "h": 1776,
+      "title": "The profile · A page, B trophy case, C sheet · row 1 someone else's (Dee), row 2 your own with a group you left"
+    },
+    "Ways.dc.html": {
+      "x": 0,
+      "y": 1896,
+      "w": 760,
+      "h": 868,
+      "title": "The ways in · tap a Leaderboard row, Your stats on You"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Ways.dc.html"
+  ],
+  "noteOrder": [
+    "title",
+    "how",
+    "q"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -300,
+      "text": "A member's stats profile: three directions",
+      "kind": "title1",
+      "maxW": 1160
+    },
+    "how": {
+      "x": 1240,
+      "y": 0,
+      "w": 400,
+      "fill": "gray",
+      "text": "Prototype for #617 (2026-11-30). Sam is looking, in Championship Week, at the 2026 regular season.\n\nOne Pick counts in every group, so W–L, win %, Lock record, Tiebreaker Guess miss, best Week and even points are the member's own: the same from any group. Only places, Weekly Wins and titles belong to a group.\n\nA · The page: those member numbers in one block, then a row per group.\nB · The trophy case: titles first, Weekly Wins summed across groups, a By group table last.\nC · The sheet: tap a row and a sheet rises over the Leaderboard; Week-by-Week bars lead, rust where the Week was a Weekly Win in this group.\n\nMembers and numbers are samples."
+    },
+    "q": {
+      "x": 1240,
+      "y": 640,
+      "w": 400,
+      "fill": "purple",
+      "text": "To pick:\n\n1. A, B or C (or a mix).\n2. Someone else's groups you're not in: show their names (drawn) or only \"1 other group\"?\n3. A group you left: its row stays, muted, with what you won there (drawn), or drop it?\n4. Your own: is it its own page that You links to (drawn), or do the stats live on You itself?\n5. Seasons: 2026 only today. Later, a season switch at the top, or a career block plus one row per season?\n6. Postseason: its own block once it has a Week played, or wait for #622's scoring?"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "Saturday Slate Design System",
+      "namespace": "saturdayslatedesignsystem",
+      "artifact": "https://claude.ai/artifact/LaNEaker2yyAez16eThdfU",
+      "version": null,
+      "copiedAt": "2026-11-30T21:00:00Z"
+    }
+  ]
+}
