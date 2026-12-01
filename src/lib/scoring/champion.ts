@@ -1,12 +1,6 @@
 import { standings } from "./score-season";
+import { REGULAR_SEASON_FINAL_WEEK } from "./stretch";
 import type { LeaderboardRow, Member, SeasonResult } from "./types";
-
-/**
- * The last regular-season Week: Week 13, fixed for 2026 (#586). Nothing else
- * marks it. `MAX_WEEK_NUMBER` stays 15, and the feed is read for the regular
- * season only, so the app has no other way to know which Week ends it.
- */
-export const REGULAR_SEASON_FINAL_WEEK = 13;
 
 /** A member who could be crowned: anyone graded, and whether they are still in the group. */
 export interface ChampionCandidate extends Member {
@@ -21,8 +15,8 @@ export interface ChampionCandidate extends Member {
  *
  * - **Settled** is the graded Week's `complete`, every non-void Game final,
  *   which is `results/engine.weekSettled` over the same effective results.
- * - **The board** is the one as it stood after Week 13, so a later Week's
- *   points, which carry on into the postseason, never move the title.
+ * - **The board** is the Season board, which stops at Week 13: Postseason
+ *   points count only on their own board, so they never move the title.
  * - **Who** is the top member still in the group: a leader who has left is
  *   passed over, with no minimum number of Played Weeks.
  * - **Co-champions** are every such member level with that one on every

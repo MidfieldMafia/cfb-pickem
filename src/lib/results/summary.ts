@@ -130,7 +130,7 @@ export function weeklyWinSentence(win: WeeklyWin | null, complete: boolean): str
  * Who wears the Weekly Win badge on the week's board: nobody until the Week is
  * complete. Mid-Saturday the engine's winners are only the leaders, and
  * `weeklyWinSentence` already says "leads with" for them — a badge would
- * crown them early, which is why the season Trophy waits for `seasonChampion`.
+ * crown them early, which is why the season Trophy waits for the Regular Season Champion.
  */
 export function weeklyWinners(win: WeeklyWin | null, complete: boolean): Set<number> {
   return new Set(complete ? (win?.winners.map((m) => m.id) ?? []) : []);
@@ -242,27 +242,6 @@ export function movement(row: Pick<LeaderboardRow, "rank" | "previousRank">): Mo
     places,
     label: `${up ? "Up" : "Down"} ${plural(places, "place")}, from ${ordinal(previousRank)}`,
   };
-}
-
-/**
- * The member who won the season, or null while there is nobody to crown: the
- * season's final Week has not been played to completion, or first place is
- * shared. A shared first is not crowned for the reason a level board is not
- * (see the Leaderboard's Trophy): the honest answer is no champion, and it
- * cannot degenerate into crowning everyone.
- *
- * Takes the played Weeks and the final Week's number rather than a clock, so
- * "the season is over" is read off the same graded Weeks the board is.
- */
-export function seasonChampion(
-  leaderboard: LeaderboardRow[],
-  weeks: { week: { weekNumber: number }; complete: boolean }[],
-  finalWeekNumber: number,
-): number | null {
-  const final = weeks.find((w) => w.week.weekNumber === finalWeekNumber);
-  if (!final?.complete) return null;
-  const leaders = leaderboard.filter((row) => row.rank === 1);
-  return leaders.length === 1 ? leaders[0].member.id : null;
 }
 
 /**

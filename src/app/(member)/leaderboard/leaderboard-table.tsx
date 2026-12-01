@@ -223,9 +223,9 @@ function AliveMark({ clinched }: { clinched: boolean }) {
 }
 
 /**
- * `championId` is the member the Trophy belongs to, decided by the page
- * (`seasonChampion`): the Trophy marks the season's winner and nobody mid-season,
- * when a mark beside whoever happens to be leading reads as a result.
+ * `championId` is the member the Trophy belongs to, decided by the page: the
+ * Regular Season Champion on the Season board, and nobody before Week 13 is
+ * settled, when a mark beside whoever happens to be leading reads as a result.
  *
  * `stillAlive` is the page's answer (`stillAlive`) to who can still finish
  * first before Week 13 kicks off: null on every other day of the season.

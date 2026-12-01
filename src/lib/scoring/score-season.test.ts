@@ -369,3 +369,75 @@ describe("scoreSeason previousRank", () => {
     ]);
   });
 });
+
+describe("scoreSeason's two boards", () => {
+  /** A one-game Week each member picks: those in `right` the winner, the rest the loser. */
+  function playedWeek(weekNumber: number, right: string[], ids = ["jonah", "alex"]) {
+    const gameId = `w${weekNumber}g1`;
+    return week({
+      weekNumber,
+      deadline: `2026-${weekNumber < 14 ? "11" : "12"}-${String(weekNumber).padStart(2, "0")}T16:00:00Z`,
+      games: [finalGame(gameId, "Home", "Away", 21, 14)],
+      picks: ids.map((memberId) => ({ memberId, gameId, team: right.includes(memberId) ? "Home" : "Away" })),
+    });
+  }
+  const pair = members.slice(0, 2);
+  const board = (rows: { memberId: string; rank: number; totalPoints: number; previousRank: number | null }[]) =>
+    rows.map((r) => [r.memberId, r.rank, r.totalPoints, r.previousRank]);
+
+  it("keeps the Season board at Week 13 whatever Week 14 adds", () => {
+    const through13 = scoreSeason(rules2026, [playedWeek(12, ["alex"]), playedWeek(13, ["jonah"])], pair);
+    const with14 = scoreSeason(rules2026, [playedWeek(12, ["alex"]), playedWeek(13, ["jonah"]), playedWeek(14, ["jonah"])], pair);
+
+    expect(with14.leaderboard).toEqual(through13.leaderboard);
+  });
+
+  it("starts the Postseason board from zero at Week 14, with no arrows until its second Week", () => {
+    const { postseason } = scoreSeason(
+      rules2026,
+      [playedWeek(12, ["alex"]), playedWeek(13, ["alex"]), playedWeek(14, ["jonah"])],
+      pair,
+    );
+
+    expect(board(postseason)).toEqual([
+      ["jonah", 1, 10, null],
+      ["alex", 2, 0, null],
+    ]);
+    expect(postseason.find((r) => r.memberId === "alex")).toMatchObject({ correct: 0, incorrect: 1, weeksPlayed: 1, weeklyWins: 0 });
+  });
+
+  it("measures Postseason arrows against its own board before the latest Week", () => {
+    const { postseason } = scoreSeason(
+      rules2026,
+      [playedWeek(13, ["alex"]), playedWeek(14, ["jonah"]), playedWeek(15, ["alex"]), playedWeek(16, ["alex"])],
+      pair,
+    );
+
+    // Before Week 16: Jonah 10, Alex 10, tied 1st on every tiebreak but weekly wins (one each). After: Alex 20.
+    expect(board(postseason)).toEqual([
+      ["alex", 1, 20, 1],
+      ["jonah", 2, 10, 1],
+    ]);
+  });
+
+  it("lists everyone at zero, tied first, before any Postseason Week is played", () => {
+    const { postseason } = scoreSeason(rules2026, [playedWeek(12, ["alex"]), playedWeek(13, ["jonah"])], pair);
+
+    expect(board(postseason)).toEqual([
+      ["jonah", 1, 0, null],
+      ["alex", 1, 0, null],
+    ]);
+  });
+
+  it("puts on each board only the members `onBoard` names for that stretch", () => {
+    const { leaderboard, postseason } = scoreSeason(
+      rules2026,
+      [playedWeek(13, ["alex"], ["jonah", "alex", "grandma"]), playedWeek(14, ["jonah"])],
+      members,
+      (member, stretch) => member.id !== "grandma" || stretch === "season",
+    );
+
+    expect(leaderboard.map((r) => r.memberId)).toContain("grandma");
+    expect(postseason.map((r) => r.memberId)).not.toContain("grandma");
+  });
+});

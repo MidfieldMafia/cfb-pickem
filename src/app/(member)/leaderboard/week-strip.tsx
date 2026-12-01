@@ -18,8 +18,9 @@ function SolidLive() {
 }
 
 /**
- * Season, then every played Week newest first, scrolling sideways under the
- * header. Plain links, as the chips were: a GET per view, nothing to hydrate,
+ * Postseason once it is published, Season, then every played Week newest
+ * first, scrolling sideways under the header. A board's tile grows past its
+ * 64px for a longer title: "Postseason" is wider than that in Chivo. Plain links, as the chips were: a GET per view, nothing to hydrate,
  * and the tile marked current is the one the URL names.
  */
 export function WeekStrip({ tiles }: { tiles: StripTile[] }) {
@@ -32,7 +33,7 @@ export function WeekStrip({ tiles }: { tiles: StripTile[] }) {
           aria-current={tile.current ? "page" : undefined}
           aria-label={tile.label}
           className={`flex h-16 shrink-0 flex-col items-center justify-center gap-px rounded-md border no-underline ${
-            tile.season ? "w-16" : "w-12"
+            tile.season ? "min-w-16 px-2" : "w-12"
           } ${tile.current ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"}`}
         >
           <span

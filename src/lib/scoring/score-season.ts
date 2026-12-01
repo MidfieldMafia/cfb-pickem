@@ -1,5 +1,6 @@
 import { sharedPositions } from "./positions";
 import { scoreWeek } from "./score-week";
+import { stretchOf, type Stretch } from "./stretch";
 import type {
   LeaderboardRow,
   Member,
@@ -99,28 +100,48 @@ export function standings(results: WeekResult[], members: Member[]): Leaderboard
   return rank(members.map((member) => leaderboardRow(member, byMember.get(member.id) ?? [])));
 }
 
-export function scoreSeason(rules: Rules, weeks: Week[], members: Member[]): SeasonResult {
-  const results = weeks.filter((w) => w.published).map((week) => scoreWeek(rules, week, members));
-  const leaderboard = standings(results, members);
-
-  // Movement is against the board as it stood before the latest week — ranked
-  // over the same graded weeks rather than by scoring any of them a second
-  // time. The latest week is the highest week number rather than the last one
-  // passed in, so nothing here leans on read order.
+/**
+ * One stretch's Leaderboard (`stretchOf`): `standings` over its Weeks, with each
+ * row's `previousRank` taken from the board as it stood before the stretch's
+ * latest Week — ranked over the same graded Weeks rather than by scoring any of
+ * them a second time. The latest Week is the highest week number rather than the
+ * last one passed in, so nothing here leans on read order.
+ */
+function board(results: WeekResult[], members: Member[]): LeaderboardRow[] {
   const latest = Math.max(...results.map((r) => r.weekNumber));
   const before = standings(
     results.filter((r) => r.weekNumber !== latest),
     members,
   );
   const previous = new Map(before.map((row) => [row.memberId, row]));
+  return standings(results, members).map((row) => {
+    // A member with no weeks on the earlier board held no place on it, which
+    // is a different thing from having held last place.
+    const was = previous.get(row.memberId)!;
+    return { ...row, previousRank: was.weeksPlayed === 0 ? null : was.rank };
+  });
+}
 
-  return {
-    weeks: results,
-    leaderboard: leaderboard.map((row) => {
-      // A member with no weeks on the earlier board held no place on it, which
-      // is a different thing from having held last place.
-      const was = previous.get(row.memberId)!;
-      return { ...row, previousRank: was.weeksPlayed === 0 ? null : was.rank };
-    }),
-  };
+/**
+ * Every published Week graded, and the two Leaderboards built from them (ADR
+ * 0002): the Season board over Weeks 1 to 13, which never moves after Week 13,
+ * and the Postseason board over every Week after, from zero. Each counts only
+ * its own Weeks, in every figure, arrows included.
+ *
+ * `onBoard` says who has a row on each board; every member passed has one on
+ * both when it is left out. Every member is graded on every Week either way.
+ */
+export function scoreSeason(
+  rules: Rules,
+  weeks: Week[],
+  members: Member[],
+  onBoard: (member: Member, stretch: Stretch) => boolean = () => true,
+): SeasonResult {
+  const results = weeks.filter((w) => w.published).map((week) => scoreWeek(rules, week, members));
+  const boardOf = (stretch: Stretch) =>
+    board(
+      results.filter((r) => stretchOf(r.weekNumber) === stretch),
+      members.filter((m) => onBoard(m, stretch)),
+    );
+  return { weeks: results, leaderboard: boardOf("season"), postseason: boardOf("postseason") };
 }

@@ -437,6 +437,63 @@ describe("the Regular Season Champion", () => {
   });
 });
 
+describe("the Postseason board", () => {
+  const points = (rows: { member: { displayName: string }; rank: number; totalPoints: number }[]) =>
+    rows.map((r) => [r.member.displayName, r.rank, r.totalPoints]);
+
+  test("is closed, with everyone at zero, while no Postseason Week is published", async () => {
+    const { db, ingest } = await setup();
+    await ingest(feedWith(ALL_FINAL), SUNDAY);
+
+    const season = await seasonForFamily(db, SUNDAY);
+    expect(season.postseasonOpen).toBe(false);
+    expect(points(season.postseason)).toEqual([
+      ["Jonah", 1, 0],
+      ["Grandma", 1, 0],
+    ]);
+  });
+
+  test("opens once a Week after 13 is published, before its Deadline, with everyone at zero, tied first", async () => {
+    const { db, week } = await setup();
+    await db.update(weeks).set({ weekNumber: 14 }).where(eq(weeks.id, week.id));
+
+    const season = await seasonForFamily(db, THURSDAY);
+    expect(season.postseasonOpen).toBe(true);
+    expect(season.weeks).toEqual([]);
+    expect(points(season.postseason)).toEqual([
+      ["Jonah", 1, 0],
+      ["Grandma", 1, 0],
+    ]);
+  });
+
+  test("counts a Week 14 result there and leaves the Season board without it", async () => {
+    const { db, week, ingest } = await setup();
+    await db.update(weeks).set({ weekNumber: 14 }).where(eq(weeks.id, week.id));
+    await ingest(feedWith(ALL_FINAL), SUNDAY);
+
+    const season = await seasonForFamily(db, SUNDAY);
+    expect(points(season.postseason)).toEqual([
+      ["Grandma", 1, 30],
+      ["Jonah", 2, 10],
+    ]);
+    expect(points(season.leaderboard)).toEqual([
+      ["Jonah", 1, 0],
+      ["Grandma", 1, 0],
+    ]);
+  });
+
+  test("leaves off a member who has left and has no Picks in the Postseason", async () => {
+    const { db, grandma, week, ingest } = await setup();
+    await db.update(weeks).set({ weekNumber: 13 }).where(eq(weeks.id, week.id));
+    await ingest(feedWith(ALL_FINAL), SUNDAY);
+    await db.update(members).set({ active: false }).where(eq(members.id, grandma.id));
+
+    const season = await seasonForFamily(db, SUNDAY);
+    expect(season.leaderboard.map((r) => r.member.displayName)).toEqual(["Grandma", "Jonah"]);
+    expect(season.postseason.map((r) => r.member.displayName)).toEqual(["Jonah"]);
+  });
+});
+
 describe("the results console", () => {
   test("composes the week the screen renders: the chooser, the rows, the log, and when the feed was last read", async () => {
     const { db, jonah, week, miami, michigan, texas, refresh } = await setup();

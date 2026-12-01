@@ -12,13 +12,21 @@ import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { effectiveResult, seasonResult } from "@/lib/results/results";
 import { beforeWeekKickoff, stillAlive } from "@/lib/results/still-alive";
-import { seasonChampion, seasonStatusLabel, weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
+import { weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
 import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
-import { MAX_WEEK_NUMBER } from "@/lib/slate/slate";
 import { freshSlate } from "@/lib/week/week";
 import { ChampionCard } from "./champion-card";
 import { LeaderboardTable } from "./leaderboard-table";
-import { gamesLeftLabel, revealHref, selectedWeek, stripTiles, weekInProgress } from "./week-view";
+import {
+  boardStatusLabel,
+  boardWeeks,
+  gamesLeftLabel,
+  movedSince,
+  revealHref,
+  selectedView,
+  stripTiles,
+  weekInProgress,
+} from "./week-view";
 import { LiveWeekCard, RevealCard, WeekStrip } from "./week-strip";
 import { WeeklyScoreList } from "./weekly-score";
 
@@ -40,9 +48,14 @@ import { WeeklyScoreList } from "./weekly-score";
  * its Reveal (#244), which has a screen of its own at `reveal/`.
  *
  * Once Week 13 is settled the Season board opens on the Regular Season
- * Champion's card (#589), above the table, from the same pass. Before Week 13
- * kicks off, the members who can still finish first wear a "Still alive" line
- * on it (#590).
+ * Champion's card (#589), above the table, from the same pass, and the
+ * champion's row wears the Trophy. Before Week 13 kicks off, the members who
+ * can still finish first wear a "Still alive" line on it (#590).
+ *
+ * From Week 14's publish there are two boards (ADR 0002, #610): the Season
+ * board stops at Week 13, and the Postseason board starts everyone from zero
+ * at Week 14. The Leaderboard then opens on Postseason rather than Season,
+ * the Week in progress still first; `?week=postseason` asks for it outright.
  *
  * While a Week is in progress the feed is pulled first, on the Live Board's
  * stale gate, so the standings and the games-left card read the same scores.
@@ -55,9 +68,11 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const slate = await freshSlate(db(), cfbd, now, closeGamesAfter);
   const season = await seasonResult(db(), choice.current.id, now);
   const played = season.weeks;
-  const latest = played[played.length - 1];
   const { week: requested } = await searchParams;
-  const shown = selectedWeek(played, requested);
+  const view = selectedView(played, requested, season.postseasonOpen);
+  // The Week on screen, or null on either board.
+  const shown = typeof view === "string" ? null : view;
+  const board = typeof view === "string" ? view : null;
   const going = weekInProgress(played);
   // The games are the published Slate's, which is the Week in progress
   // whenever there is one: only the latest played Week can be.
@@ -68,24 +83,28 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   // Null when nobody played the Week, which is not the same as an empty
   // sentence: interpolating it straight into the footnote puts "null" on the board.
   const won = shown ? weeklyWinSentence(shown.weeklyWin, shown.complete) : null;
-  const reveal = revealHref(shown);
-  // Movement is measured against the board before the latest played Week. With
-  // one week played there is no such board, so there are no arrows to explain.
-  const movedSince = played.length > 1 ? played[played.length - 2].week.weekNumber : null;
-  const championId = seasonChampion(season.leaderboard, played, MAX_WEEK_NUMBER);
+  const reveal = revealHref(view);
+  // Each board counts only its own Weeks, so its header and its arrows read those alone.
+  const onBoard = board ? boardWeeks(played, board) : [];
+  const rows = board === "postseason" ? season.postseason : season.leaderboard;
+  const arrowsSince = movedSince(onBoard);
+  // The Trophy marks the Regular Season Champion's row on the Season board; co-champions share the card instead.
+  const champions = season.champion?.members ?? [];
+  const championId = board === "season" && champions.length === 1 ? champions[0].id : null;
   // Before Week 13's first kickoff, who can still finish first. The Week's
   // maxPoints exist from its Deadline, so there is nothing to read before then.
   const finalWeek = played.find((w) => w.week.weekNumber === REGULAR_SEASON_FINAL_WEEK);
-  const alive = finalWeek && beforeWeekKickoff(slate, now) ? stillAlive(season.leaderboard, finalWeek.scores) : null;
+  const alive =
+    board === "season" && finalWeek && beforeWeekKickoff(slate, now) ? stillAlive(season.leaderboard, finalWeek.scores) : null;
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 pb-8">
       <AppHeader
         title="Leaderboard"
         sub={
-          shown
-            ? `${season.season.year} · Week ${shown.week.weekNumber} · ${shown.complete ? "Final" : "In progress"}`
-            : `${season.season.year} · ${seasonStatusLabel(latest)}`
+          typeof view === "string"
+            ? `${season.season.year} · ${boardStatusLabel(view, onBoard)}`
+            : `${season.season.year} · Week ${view.week.weekNumber} · ${view.complete ? "Final" : "In progress"}`
         }
         right={<MemberMenu member={member} group={<GroupSwitcher choice={choice} />} manage={await currentManageHref()} />}
       />
@@ -93,14 +112,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
 
       {/* The content under the header: the Welcome Tour's `leaderboard-screen` target. */}
       <div data-tour="leaderboard-screen" className="flex flex-1 flex-col gap-4">
-        {played.length > 0 ? (
+        {played.length > 0 || season.postseasonOpen ? (
           <WeekStrip
             tiles={stripTiles({
               year: season.season.year,
               played,
-              leaderboard: season.leaderboard,
+              boards: { season: season.leaderboard, postseason: season.postseasonOpen ? season.postseason : null },
               viewerId: member.id,
-              shown,
+              shown: view,
             })}
           />
         ) : null}
@@ -125,14 +144,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </>
           ) : (
             <>
-              {season.champion ? (
+              {board === "season" && season.champion ? (
                 <div className="pb-4">
                   <ChampionCard champion={season.champion} />
                 </div>
               ) : null}
-              <LeaderboardTable rows={season.leaderboard} viewerId={member.id} championId={championId} stillAlive={alive} />
-              {movedSince ? (
-                <p className="pt-3 text-sm text-muted-foreground">Arrows are places moved since Week {movedSince}.</p>
+              <LeaderboardTable rows={rows} viewerId={member.id} championId={championId} stillAlive={alive} />
+              {arrowsSince ? (
+                <p className="pt-3 text-sm text-muted-foreground">Arrows are places moved since Week {arrowsSince}.</p>
               ) : null}
             </>
           )}

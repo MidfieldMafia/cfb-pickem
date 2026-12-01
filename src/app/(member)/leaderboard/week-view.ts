@@ -7,12 +7,18 @@
 import { underway, type GameResult } from "@/lib/results/result";
 import type { GradedWeek } from "@/lib/results/results";
 import type { LeaderboardRow } from "@/lib/results/json";
-import { ordinal } from "@/lib/results/summary";
+import { ordinal, seasonStatusLabel } from "@/lib/results/summary";
 import { plural } from "@/lib/plural";
+import { REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "@/lib/scoring";
 import { weekParam } from "@/lib/slate/slate";
 
 /** `?week=season` names the Season view outright; without it, a live Week would take the default back. */
 export const SEASON_PARAM = "season";
+/** `?week=postseason` names the Postseason board the same way (#610). */
+export const POSTSEASON_PARAM = "postseason";
+
+/** What the Leaderboard has on screen: one played Week's standings, or one of the two boards. */
+export type View = GradedWeek | Stretch;
 
 /**
  * The Week still being played: the latest played Week while any of its
@@ -25,25 +31,52 @@ export function weekInProgress(played: readonly GradedWeek[]): GradedWeek | null
 }
 
 /**
- * The Week on screen, or null for Season. `?week=` wins when it names a played
- * Week; otherwise the Week in progress, otherwise Season.
+ * The view on screen. `?week=` wins when it names a board on offer or a played
+ * Week; otherwise the Week in progress, otherwise the Postseason board once a
+ * Postseason Week is published (`postseasonOpen`), and Season before that.
  */
-export function selectedWeek(played: readonly GradedWeek[], param: string | undefined): GradedWeek | null {
-  if (param === SEASON_PARAM) return null;
+export function selectedView(played: readonly GradedWeek[], param: string | undefined, postseasonOpen: boolean): View {
+  if (param === SEASON_PARAM) return "season";
+  if (param === POSTSEASON_PARAM && postseasonOpen) return "postseason";
   const requested = weekParam(param);
-  return played.find((w) => w.week.weekNumber === requested) ?? weekInProgress(played);
+  return played.find((w) => w.week.weekNumber === requested) ?? weekInProgress(played) ?? (postseasonOpen ? "postseason" : "season");
+}
+
+/** The played Weeks that count on one board, in week order. */
+export function boardWeeks(played: readonly GradedWeek[], board: Stretch): GradedWeek[] {
+  return played.filter((w) => stretchOf(w.week.weekNumber) === board);
+}
+
+/**
+ * How far a board has got, for the header: "through Week 13", "Week 14 in
+ * progress". The Postseason board is "before Week 14" until its first Week is
+ * played, the number worked out from the regular season's last Week so the
+ * copy holds none, and short enough for the header's one-line sub-line at 360px.
+ */
+export function boardStatusLabel(board: Stretch, weeks: readonly GradedWeek[]): string {
+  const latest = weeks[weeks.length - 1];
+  if (!latest && board === "postseason") return `before Week ${REGULAR_SEASON_FINAL_WEEK + 1}`;
+  return seasonStatusLabel(latest);
+}
+
+/**
+ * The Week a board's arrows are measured from: the one before its latest. With
+ * one Week played there is no earlier board, so no arrows to explain.
+ */
+export function movedSince(weeks: readonly GradedWeek[]): number | null {
+  return weeks.length > 1 ? weeks[weeks.length - 2].week.weekNumber : null;
 }
 
 export interface StripTile {
   key: string;
-  /** The Season tile, wider than a Week and titled in small type. */
+  /** A board's tile, Season or Postseason: wider than a Week and titled in small type. */
   season: boolean;
   href: string;
-  /** "2026" over Season, "Wk" over a Week. */
+  /** "2026" over a board, "Wk" over a Week. */
   caption: string;
-  /** "Season", or the Week's number. */
+  /** "Season", "Postseason", or the Week's number. */
   title: string;
-  /** The viewer's season place under Season, "3rd"; null on a Week, which shows no score. */
+  /** The viewer's place on that board under a board's tile, "3rd"; null on a Week, which shows no score. */
   place: string | null;
   won: boolean;
   live: boolean;
@@ -51,33 +84,39 @@ export interface StripTile {
   label: string;
 }
 
-/** Season first, then every played Week newest first. */
+/**
+ * Postseason first once it is published, then Season, then every played Week
+ * newest first. `boards.postseason` is null until then, which leaves its tile out.
+ */
 export function stripTiles({
   year,
   played,
-  leaderboard,
+  boards,
   viewerId,
   shown,
 }: {
   year: number;
   played: readonly GradedWeek[];
-  leaderboard: readonly LeaderboardRow[];
+  boards: { season: readonly LeaderboardRow[]; postseason: readonly LeaderboardRow[] | null };
   viewerId: number;
-  shown: GradedWeek | null;
+  shown: View;
 }): StripTile[] {
-  const mine = leaderboard.find((row) => row.member.id === viewerId);
   const going = weekInProgress(played);
-  const season: StripTile = {
-    key: SEASON_PARAM,
-    season: true,
-    href: `/leaderboard?week=${SEASON_PARAM}`,
-    caption: String(year),
-    title: "Season",
-    place: mine ? ordinal(mine.rank) : null,
-    won: false,
-    live: false,
-    current: shown === null,
-    label: mine ? `Season standings, you are ${ordinal(mine.rank)}` : "Season standings",
+  const boardTile = (board: Stretch, rows: readonly LeaderboardRow[]): StripTile => {
+    const mine = rows.find((row) => row.member.id === viewerId);
+    const title = board === "season" ? "Season" : "Postseason";
+    return {
+      key: board,
+      season: true,
+      href: `/leaderboard?week=${board === "season" ? SEASON_PARAM : POSTSEASON_PARAM}`,
+      caption: String(year),
+      title,
+      place: mine ? ordinal(mine.rank) : null,
+      won: false,
+      live: false,
+      current: shown === board,
+      label: mine ? `${title} standings, you are ${ordinal(mine.rank)}` : `${title} standings`,
+    };
   };
   const weeks = [...played].reverse().map((graded): StripTile => {
     const number = graded.week.weekNumber;
@@ -98,11 +137,12 @@ export function stripTiles({
       place: null,
       won,
       live,
-      current: shown?.week.weekNumber === number,
+      current: typeof shown !== "string" && shown.week.weekNumber === number,
       label: parts.join(", "),
     };
   });
-  return [season, ...weeks];
+  const postseason = boards.postseason ? [boardTile("postseason", boards.postseason)] : [];
+  return [...postseason, boardTile("season", boards.season), ...weeks];
 }
 
 /**
@@ -122,9 +162,9 @@ export function gamesLeftLabel(results: readonly GameResult[]): string {
 
 /**
  * Where the Reveal card under a Week's standings goes (#244, board 9), or null
- * where there is no card: on Season, and on a Week still being played, whose
- * Reveal is the Live Board's to show.
+ * where there is no card: on either board, and on a Week still being played,
+ * whose Reveal is the Live Board's to show.
  */
-export function revealHref(shown: GradedWeek | null): string | null {
-  return shown?.complete ? `/leaderboard/reveal?week=${shown.week.weekNumber}` : null;
+export function revealHref(shown: View): string | null {
+  return typeof shown !== "string" && shown.complete ? `/leaderboard/reveal?week=${shown.week.weekNumber}` : null;
 }
