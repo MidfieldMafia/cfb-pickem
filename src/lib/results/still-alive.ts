@@ -1,13 +1,15 @@
 /**
- * The still-alive mark (#590, design B of #587): before Week 13 kicks off, the
- * members who can still finish first in the season. Client-safe like `./json`,
- * which the Leaderboard table imports it beside.
+ * The still-alive mark (#590, design B of #587): before a board's last Week
+ * kicks off, the members who can still finish first on it. Since the Postseason
+ * (#612) only the Postseason board wears it, before the national championship's
+ * Week; the Season board's last Week, Week 13, has kicked off for good.
+ * Client-safe like `./json`, which the Leaderboard table imports it beside.
  */
 import type { Game } from "@/db/schema";
-import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
+import { POSTSEASON_FINAL_WEEK, type Stretch } from "@/lib/scoring";
 import { effectiveResult } from "./result";
 
-/** What the mark reads of a Leaderboard row: `LeaderboardRow` as the season graded it. */
+/** What the mark reads of a Leaderboard row: `LeaderboardRow` as its board graded it. */
 export interface AliveRow {
   member: { id: number };
   totalPoints: number;
@@ -15,7 +17,7 @@ export interface AliveRow {
   active: boolean;
 }
 
-/** What the mark reads of a Week 13 Weekly Score. */
+/** What the mark reads of a Weekly Score in the board's last Week. */
 export interface AliveScore {
   member: { id: number };
   points: number;
@@ -30,24 +32,24 @@ export interface StillAlive {
 }
 
 /**
- * Who can still finish first. A member is alive when their season points plus
- * the most Week 13 can still add reach the leader's points; everyone tied for
- * first is alive, and the mark does not predict tiebreakers.
+ * Who can still finish first on a board. A member is alive when their points
+ * on it plus the most its last Week can still add reach the leader's points;
+ * everyone tied for first is alive, and the mark does not predict tiebreakers.
  *
  * - **The leader and the group** are the members still in it: one who has left
  *   is passed over for the title (`regularSeasonChampions`), so they are
  *   neither the points to catch nor one of the members "more than half" is
  *   counted of.
  * - **What is still to come** is `maxPoints - points`, since the member's
- *   season total already holds the Week's points so far. A member with no
+ *   board total already holds the Week's points so far. A member with no
  *   Weekly Score has nothing to come.
  * - Null, no mark, when more than half the group is alive (the mark would be
  *   on most rows and say little), or when nobody is in the group.
  */
-export function stillAlive(season: readonly AliveRow[], week13: readonly AliveScore[]): StillAlive | null {
-  const group = season.filter((row) => row.active);
+export function stillAlive(board: readonly AliveRow[], lastWeek: readonly AliveScore[]): StillAlive | null {
+  const group = board.filter((row) => row.active);
   if (group.length === 0) return null;
-  const toCome = new Map(week13.map((s) => [s.member.id, s.maxPoints - s.points]));
+  const toCome = new Map(lastWeek.map((s) => [s.member.id, s.maxPoints - s.points]));
   const leader = Math.max(...group.map((row) => row.totalPoints));
   const alive = group
     .filter((row) => row.totalPoints + (toCome.get(row.member.id) ?? 0) >= leader)
@@ -57,16 +59,40 @@ export function stillAlive(season: readonly AliveRow[], week13: readonly AliveSc
 }
 
 /**
- * True on the published Slate of Week 13 while none of its games has kicked off
- * (Void ones set aside, as they never play): the only time the mark shows.
+ * True on the published Slate of Week `lastWeek` while none of its games has
+ * kicked off (Void ones set aside, as they never play): the only time the mark
+ * shows.
  * Read off each game's own result rather than the clock alone, so a game the
  * feed reports under way ahead of its kickoff time ends it too.
  */
 export function beforeWeekKickoff(
   slate: { week: { weekNumber: number }; games: readonly Game[] } | null,
+  lastWeek: number,
   now: Date,
 ): boolean {
-  if (slate?.week.weekNumber !== REGULAR_SEASON_FINAL_WEEK) return false;
+  if (slate?.week.weekNumber !== lastWeek) return false;
   const phases = slate.games.map((game) => effectiveResult(game, now).phase).filter((phase) => phase !== "void");
   return phases.length > 0 && phases.every((phase) => phase === "scheduled");
+}
+
+/**
+ * The mark for the board on screen (`board` null for one Week's standings),
+ * `rows` being that board's:
+ * only the Postseason board, before Week `POSTSEASON_FINAL_WEEK` kicks off.
+ * That Week's Weekly Scores, its `maxPoints` among them, exist from its
+ * Deadline, when it joins `played`, so there is nothing to read before then.
+ * The Season board is never marked again (#605): its last Week, Week 13, is
+ * over before the Postseason board exists.
+ */
+export function boardStillAlive(
+  board: Stretch | null,
+  rows: readonly AliveRow[],
+  played: readonly { week: { weekNumber: number }; scores: readonly AliveScore[] }[],
+  slate: { week: { weekNumber: number }; games: readonly Game[] } | null,
+  now: Date,
+): StillAlive | null {
+  if (board !== "postseason") return null;
+  const lastWeek = played.find((w) => w.week.weekNumber === POSTSEASON_FINAL_WEEK);
+  if (!lastWeek || !beforeWeekKickoff(slate, POSTSEASON_FINAL_WEEK, now)) return null;
+  return stillAlive(rows, lastWeek.scores);
 }
