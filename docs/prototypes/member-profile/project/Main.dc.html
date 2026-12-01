@@ -110,7 +110,7 @@ a{color:var(--foreground)}a:hover{color:var(--primary)}
               </section>
             </sc-for>
 
-            <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 14px; background: var(--card);">
+            <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));">
               <sc-for list="{{p.bigs}}" as="b" hint-placeholder-count="3">
                 <span style="{{b.style}}">
                   <span style="font: 900 28px/32px var(--font-display); font-variant-numeric: tabular-nums;">{{b.value}}</span>
