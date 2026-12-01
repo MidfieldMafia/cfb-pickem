@@ -227,8 +227,9 @@ function AliveMark({ clinched }: { clinched: boolean }) {
  * Regular Season Champion on the Season board, and nobody before Week 13 is
  * settled, when a mark beside whoever happens to be leading reads as a result.
  *
- * `stillAlive` is the page's answer (`stillAlive`) to who can still finish
- * first before Week 13 kicks off: null on every other day of the season.
+ * `stillAlive` is the page's answer (`boardStillAlive`) to who can still
+ * finish first on the Postseason board before its last Week kicks off: null
+ * on every other day of the season, and always on the Season board.
  */
 export function LeaderboardTable({
   rows,

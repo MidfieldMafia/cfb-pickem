@@ -7,14 +7,13 @@ import { closeGamesAfter } from "@/lib/push/close-game-after";
 import { GroupSwitcher } from "@/components/group-switcher";
 import { MemberMenu } from "@/components/member-menu";
 import { NoGroup } from "@/components/no-group";
-import { RivalryBand } from "@/components/week-look";
+import { WeekLookBand } from "@/components/week-look";
 import { championCardDismissed } from "@/lib/champion/card";
 import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { effectiveResult, seasonResult } from "@/lib/results/results";
-import { beforeWeekKickoff, stillAlive } from "@/lib/results/still-alive";
+import { boardStillAlive } from "@/lib/results/still-alive";
 import { weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
-import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
 import { freshSlate } from "@/lib/week/week";
 import { championCardDismissAction } from "../actions";
 import { ChampionCard } from "./champion-card";
@@ -52,14 +51,15 @@ import { WeeklyScoreList } from "./weekly-score";
  * Once Week 13 is settled the Season board opens on the Regular Season
  * Champion's card (#589), above the table, from the same pass, and the
  * champion's row wears the Trophy. The card's ✕ hides it from that member for
- * the season, on every device (#616); the Trophy stays. Before Week 13 kicks
- * off, the members who can still finish first wear a "Still alive" line on it
- * (#590).
+ * the season, on every device (#616); the Trophy stays.
  *
  * From Week 14's publish there are two boards (ADR 0002, #610): the Season
  * board stops at Week 13, and the Postseason board starts everyone from zero
  * at Week 14. The Leaderboard then opens on Postseason rather than Season,
  * the Week in progress still first; `?week=postseason` asks for it outright.
+ * Before the Postseason's last Week kicks off, the members who can still
+ * finish first wear a "Still alive" line on the Postseason board (#590, #612);
+ * the Season board no longer does.
  *
  * While a Week is in progress the feed is pulled first, on the Live Board's
  * stale gate, so the standings and the games-left card read the same scores.
@@ -100,11 +100,8 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     board === "season" && season.champion && !(await championCardDismissed(db(), member.id, choice.current.id, season.season.id))
       ? season.champion
       : null;
-  // Before Week 13's first kickoff, who can still finish first. The Week's
-  // maxPoints exist from its Deadline, so there is nothing to read before then.
-  const finalWeek = played.find((w) => w.week.weekNumber === REGULAR_SEASON_FINAL_WEEK);
-  const alive =
-    board === "season" && finalWeek && beforeWeekKickoff(slate, now) ? stillAlive(season.leaderboard, finalWeek.scores) : null;
+  // Before the national championship's Week kicks off, who can still finish first on the Postseason board.
+  const alive = boardStillAlive(board, rows, played, slate, now);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 pb-8">
@@ -117,7 +114,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
         }
         right={<MemberMenu member={member} group={<GroupSwitcher choice={choice} />} manage={await currentManageHref()} />}
       />
-      <RivalryBand className="-mt-4" />
+      <WeekLookBand className="-mt-4" />
 
       {/* The content under the header: the Welcome Tour's `leaderboard-screen` target. */}
       <div data-tour="leaderboard-screen" className="flex flex-1 flex-col gap-4">
