@@ -1,0 +1,62 @@
+[
+  {
+    "home": "Liberty",
+    "away": "Jacksonville State",
+    "title": "Conference USA Championship",
+    "officialTitle": "Conference USA Football Championship"
+  },
+  {
+    "home": "Georgia Southern",
+    "away": "Louisiana Tech",
+    "title": "Sun Belt Championship",
+    "officialTitle": "Credit Union 1 Sun Belt Football Championship"
+  },
+  {
+    "home": "Utah",
+    "away": "Texas Tech",
+    "title": "Big 12 Championship",
+    "officialTitle": "Edward Jones Big 12 Football Championship"
+  },
+  {
+    "home": "Boise State",
+    "away": "San Diego State",
+    "title": "Pac-12 Championship",
+    "officialTitle": "Pac-12 Championship Game"
+  },
+  {
+    "home": "New Mexico",
+    "away": "North Dakota State",
+    "title": "Mountain West Championship",
+    "officialTitle": "Mountain West Football Championship"
+  },
+  {
+    "home": "Miami",
+    "away": "Wake Forest",
+    "title": "ACC Championship",
+    "officialTitle": "ACC Football Championship Game"
+  },
+  {
+    "home": "Buffalo",
+    "away": "Toledo",
+    "title": "MAC Championship",
+    "officialTitle": "MAC Football Championship Game"
+  },
+  {
+    "home": "Georgia",
+    "away": "Texas",
+    "title": "SEC Championship",
+    "officialTitle": "SEC Football Championship Game"
+  },
+  {
+    "home": "UTSA",
+    "away": "North Texas",
+    "title": "American Championship",
+    "officialTitle": "LLH Healthcare American Football Championship Game"
+  },
+  {
+    "home": "UCLA",
+    "away": "Indiana",
+    "title": "Big Ten Championship",
+    "officialTitle": "Discover Big Ten Football Championship Game"
+  }
+]
