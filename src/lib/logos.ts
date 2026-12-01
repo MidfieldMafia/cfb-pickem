@@ -48,7 +48,7 @@ export interface Conference {
 }
 
 /**
- * The schools grouped by conference, for anything that browses all 136 rather
+ * The schools grouped by conference, for anything that browses all 138 rather
  * than resolving one. Conferences come out in the order they first appear in
  * the file, which is the order they are listed in; membership comes from each
  * entry's `conference`, so a school filed out of order still lands correctly.

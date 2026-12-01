@@ -120,7 +120,7 @@ export interface AvatarConference {
   teams: readonly Avatar[];
 }
 
-/** The 136 school pennants, grouped for the picker's conference drill-down. */
+/** The 138 school pennants, grouped for the picker's conference drill-down. */
 export const teamAvatarConferences: readonly AvatarConference[] = conferences.map((c) => ({
   name: c.name,
   teams: c.teams.map(toAvatar),

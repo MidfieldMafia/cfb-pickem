@@ -45,10 +45,10 @@ describe("logo index", () => {
       "ACC 17",
       "Independent 2",
       "American 14",
-      "Mountain West 12",
+      "Mountain West 13",
       "Pac-12 2",
       "Sun Belt 14",
-      "MAC 13",
+      "MAC 14",
       "Conference USA 12",
     ]);
   });

@@ -1246,6 +1246,20 @@
   }
  },
  {
+  "school": "North Dakota State",
+  "short": "N Dakota St",
+  "slug": "north-dakota-state",
+  "espnId": 2449,
+  "conference": "Mountain West",
+  "file": "logos/north-dakota-state.png",
+  "small": "logos/espn/2449.png",
+  "colors": {
+   "primary": "#00583D",
+   "secondary": "#FFC425",
+   "source": "collegefootballdata.com"
+  }
+ },
+ {
   "school": "Oregon State",
   "short": "Oregon St",
   "slug": "oregon-state",
@@ -1631,6 +1645,20 @@
    "primary": "#6C4023",
    "secondary": "#B5A167",
    "source": "official (user-provided)"
+  }
+ },
+ {
+  "school": "Sacramento State",
+  "short": "Sacramento St",
+  "slug": "sacramento-state",
+  "espnId": 16,
+  "conference": "MAC",
+  "file": "logos/sacramento-state.png",
+  "small": "logos/espn/16.png",
+  "colors": {
+   "primary": "#00573C",
+   "secondary": "#CDB97D",
+   "source": "collegefootballdata.com"
   }
  },
  {
