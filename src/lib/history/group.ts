@@ -21,6 +21,6 @@ export function historyGroup<G extends { id: number }>(
 }
 
 /** A History & Records path, carrying the group it was asked for so the next page shows the same one. */
-export function historyHref(path: "/history" | "/history/past", groupId: number | null): string {
+export function historyHref(path: "/history" | "/history/past" | "/history/records", groupId: number | null): string {
   return groupId === null ? path : `${path}?group=${groupId}`;
 }
