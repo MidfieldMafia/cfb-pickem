@@ -8,6 +8,7 @@ import { GroupSwitcher } from "@/components/group-switcher";
 import { MemberMenu } from "@/components/member-menu";
 import { NoGroup } from "@/components/no-group";
 import { RivalryBand } from "@/components/week-look";
+import { championCardDismissed } from "@/lib/champion/card";
 import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { effectiveResult, seasonResult } from "@/lib/results/results";
@@ -15,6 +16,7 @@ import { beforeWeekKickoff, stillAlive } from "@/lib/results/still-alive";
 import { weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
 import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
 import { freshSlate } from "@/lib/week/week";
+import { championCardDismissAction } from "../actions";
 import { ChampionCard } from "./champion-card";
 import { LeaderboardTable } from "./leaderboard-table";
 import {
@@ -49,8 +51,10 @@ import { WeeklyScoreList } from "./weekly-score";
  *
  * Once Week 13 is settled the Season board opens on the Regular Season
  * Champion's card (#589), above the table, from the same pass, and the
- * champion's row wears the Trophy. Before Week 13 kicks off, the members who
- * can still finish first wear a "Still alive" line on it (#590).
+ * champion's row wears the Trophy. The card's ✕ hides it from that member for
+ * the season, on every device (#616); the Trophy stays. Before Week 13 kicks
+ * off, the members who can still finish first wear a "Still alive" line on it
+ * (#590).
  *
  * From Week 14's publish there are two boards (ADR 0002, #610): the Season
  * board stops at Week 13, and the Postseason board starts everyone from zero
@@ -91,6 +95,11 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   // The Trophy marks the Regular Season Champion's row on the Season board; co-champions share the card instead.
   const champions = season.champion?.members ?? [];
   const championId = board === "season" && champions.length === 1 ? champions[0].id : null;
+  // The champion's card, unless this member has hidden it with its ✕.
+  const championCard =
+    board === "season" && season.champion && !(await championCardDismissed(db(), member.id, choice.current.id, season.season.id))
+      ? season.champion
+      : null;
   // Before Week 13's first kickoff, who can still finish first. The Week's
   // maxPoints exist from its Deadline, so there is nothing to read before then.
   const finalWeek = played.find((w) => w.week.weekNumber === REGULAR_SEASON_FINAL_WEEK);
@@ -144,9 +153,12 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             </>
           ) : (
             <>
-              {board === "season" && season.champion ? (
+              {championCard ? (
                 <div className="pb-4">
-                  <ChampionCard champion={season.champion} />
+                  <ChampionCard
+                    champion={championCard}
+                    onDismiss={championCardDismissAction.bind(null, choice.current.id)}
+                  />
                 </div>
               ) : null}
               <LeaderboardTable rows={rows} viewerId={member.id} championId={championId} stillAlive={alive} />

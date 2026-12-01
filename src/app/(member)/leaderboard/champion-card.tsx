@@ -1,4 +1,7 @@
-import { Trophy } from "lucide-react";
+"use client";
+
+import { Trophy, X } from "lucide-react";
+import { useState } from "react";
 import { Pennant } from "@/components/pennant";
 import { plural } from "@/lib/plural";
 import type { RegularSeasonChampion } from "@/lib/results/json";
@@ -12,14 +15,38 @@ import { championLabel, championSentence, listNames } from "@/lib/results/summar
  *
  * "Corrected" is the one line ever added under the points: a Result Override
  * standing over a feed's final is what crowned them (`SeasonResult.champion`).
+ *
+ * The ✕ in the top-right corner (#616) hides the card at once and fires
+ * `onDismiss`, which records it for good on the server. A write that fails
+ * still leaves it hidden until the next load, as a Tour's dismissal does.
  */
-export function ChampionCard({ champion }: { champion: RegularSeasonChampion }) {
+export function ChampionCard({
+  champion,
+  onDismiss,
+}: {
+  champion: RegularSeasonChampion;
+  onDismiss: () => void | Promise<void>;
+}) {
+  const [hidden, setHidden] = useState(false);
+  if (hidden) return null;
   const { members, points, corrected } = champion;
+  const dismiss = () => {
+    setHidden(true);
+    Promise.resolve(onDismiss()).catch(() => {});
+  };
   return (
     <section
       aria-label={championSentence(members)}
-      className="flex flex-col items-center gap-1 border-y-[3px] border-double border-secondary bg-card p-3 text-center"
+      className="relative flex flex-col items-center gap-1 border-y-[3px] border-double border-secondary bg-card p-3 text-center"
     >
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Hide the champion card"
+        className="absolute top-0 right-0 grid size-11 place-items-center text-muted-foreground"
+      >
+        <X size={18} aria-hidden />
+      </button>
       <Trophy size={22} className="text-secondary" aria-hidden />
       <p className="text-xs leading-4 font-bold tracking-[0.08em] text-secondary uppercase">{championLabel(members)}</p>
       <div className="flex gap-2">

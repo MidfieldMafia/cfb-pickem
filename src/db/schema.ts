@@ -767,6 +767,29 @@ export const championSheetViews = pgTable(
   (t) => [primaryKey({ columns: [t.memberId, t.groupId, t.seasonId] })],
 );
 
+/**
+ * The Regular Season Champion card's ✕ on the Season board (#616): no row
+ * shows the card, a row hides it for good on every device. Keyed like
+ * `championSheetViews`, so next season's champion shows again. It hides only
+ * the card: the champion's Trophy in the table and the sheet keep their own rules.
+ */
+export const championCardDismissals = pgTable(
+  "champion_card_dismissals",
+  {
+    memberId: integer("member_id")
+      .notNull()
+      .references(() => members.id),
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => groups.id),
+    seasonId: integer("season_id")
+      .notNull()
+      .references(() => seasons.id),
+    dismissedAt: utc("dismissed_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.memberId, t.groupId, t.seasonId] })],
+);
+
 export const seasonsRelations = relations(seasons, ({ many }) => ({ weeks: many(weeks) }));
 export const weeksRelations = relations(weeks, ({ one, many }) => ({
   season: one(seasons, { fields: [weeks.seasonId], references: [seasons.id] }),
