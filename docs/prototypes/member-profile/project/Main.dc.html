@@ -231,26 +231,27 @@ var PENNANTS = {
 // The Season board of Tailgate Twelve, through Week 13: name, place, points
 var BOARD = [['Dee', 1, 940], ['Marcus', 2, 910], ['Sam', 3, 900], ['Kim', 4, 870], ['Ray', 5, 850]];
 // groups: name, Season place, Weekly Wins, champion?, left after Week n (or 0), shared with Sam?
+// Totals count every group ever played in. Named rows: your own current groups, or on someone else's, only groups you share.
 var PEOPLE = {
   Dee: {
-    groupsLine: 'Tailgate Twelve and Family League',
+    groupsLine: 'Tailgate Twelve + 1 other',
     points: 940, picks: '94–62', pct: '60.3', lock: '10–3', best: 100, bestWeek: 6, miss: '8.1', played: '13 of 13',
     weeks: [70, 80, 60, 90, 70, 100, 80, 60, 90, 70, 80, 50, 40], wonHere: [2, 4, 6, 9],
-    groups: [['Tailgate Twelve', '1st', 4, true, 0], ['Family League', '2nd', 3, false, 0]]
+    groups: [['Tailgate Twelve', '1st', 4, true, 0, true], ['Family League', '2nd', 3, false, 0, false], ['Dorm League', '—', 1, false, 3, false]]
   },
   Sam: {
-    groupsLine: 'Tailgate Twelve and Office Pool · left Old Crew',
+    groupsLine: 'Tailgate Twelve and Office Pool',
     points: 900, picks: '90–66', pct: '57.7', lock: '9–4', best: 100, bestWeek: 11, miss: '11.4', played: '13 of 13',
     weeks: [60, 70, 80, 60, 90, 50, 70, 80, 70, 60, 100, 60, 50], wonHere: [5, 11],
-    groups: [['Tailgate Twelve', '3rd', 2, false, 0], ['Office Pool', '1st', 3, true, 0], ['Old Crew', '—', 1, false, 5]]
+    groups: [['Tailgate Twelve', '3rd', 2, false, 0], ['Office Pool', '1st', 3, true, 0], ['Old Crew', '—', 1, false, 5, true]]
   }
 };
 var LOOKS = [
-  { dir: 'A', who: 'Dee', label: 'A · The page · Dee’s', sub: 'Every Pick in one block, then a row per group' },
-  { dir: 'B', who: 'Dee', label: 'B · The trophy case · Dee’s', sub: 'Titles first; Weekly Wins added up across groups' },
+  { dir: 'A', who: 'Dee', label: 'A · The page · Dee’s', sub: 'Shared groups named; the rest “+ 1 other”, still in the totals' },
+  { dir: 'B', who: 'Dee', label: 'B · The trophy case · Dee’s', sub: 'Weekly Wins add up all of Dee’s groups, named or not' },
   { dir: 'C', who: 'Dee', label: 'C · The sheet · Dee’s', sub: 'Tap her row: a sheet over the Leaderboard' },
-  { dir: 'A', who: 'Sam', label: 'A · Your own', sub: 'From You; Old Crew, left, keeps its row, muted' },
-  { dir: 'B', who: 'Sam', label: 'B · Your own', sub: 'Old Crew’s Weekly Win still counts in the total' },
+  { dir: 'A', who: 'Sam', label: 'A · Your own', sub: 'Every group you’re in; one you left has no row' },
+  { dir: 'B', who: 'Sam', label: 'B · Your own', sub: 'A left group’s Weekly Win still counts in the total' },
   { dir: 'C', who: 'Sam', label: 'C · Your own', sub: 'Tap your own row; rust = your Weekly Wins here' }
 ];
 function icon(h, parts) {
@@ -282,12 +283,16 @@ class Component extends DCLogic {
         var m = PEOPLE[l.who];
         var you = l.who === 'Sam';
         var totalWins = m.groups.reduce(function (s, g) { return s + g[2]; }, 0);
-        var groups = m.groups.map(function (g, i) {
-          var left = g[4] > 0;
-          var line = left
-            ? 'Left after Week ' + g[4] + ' · ' + plural(g[2], 'Weekly Win')
-            : g[1] + ' on the Season board · ' + plural(g[2], 'Weekly Win');
-          var muted = left ? ' color: var(--muted-foreground);' : '';
+        var named = m.groups.filter(function (g) { return !g[4] && (you || g[5]); });
+        var others = m.groups.filter(function (g) { return !g[4] && !you && !g[5]; }).length;
+        var rowsIn = named.map(function (g) { return { g: g }; });
+        if (others) rowsIn.push({ other: others });
+        var groups = rowsIn.map(function (r, i) {
+          var g = r.g || ['+ ' + r.other + ' other group' + (r.other === 1 ? '' : 's'), '', '', false, 0];
+          var line = r.g
+            ? g[1] + ' on the Season board · ' + plural(g[2], 'Weekly Win')
+            : 'Not one you share; counted in the totals';
+          var muted = r.g ? '' : ' color: var(--muted-foreground);';
           return {
             name: g[0], title: g[3], place: g[1], wins: g[2], line: line,
             nameStyle: 'font-weight: 600; font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;' + muted,
@@ -308,7 +313,6 @@ class Component extends DCLogic {
         });
         var bigStyle = function (i) { return 'display: grid; justify-items: center; gap: 0; padding: 10px 4px; text-align: center;' + (i ? ' border-left: 1px solid var(--border);' : ''); };
         var smallStyle = function (i) { return 'display: flex; align-items: baseline; gap: 6px; padding: 8px 0;' + (i ? ' border-top: 1px solid var(--border);' : ''); };
-        var shared = m.groups.filter(function (g) { return !g[4]; }).length;
         return {
           label: l.label, sub: l.sub,
           isA: l.dir === 'A', isB: l.dir === 'B', isC: l.dir === 'C',
@@ -326,9 +330,9 @@ class Component extends DCLogic {
             { label: 'Tiebreaker Guess', value: m.miss, unit: 'off, on average' },
             { label: 'Played Weeks', value: m.played, unit: '' }
           ],
-          titles: m.groups.filter(function (g) { return g[3]; }).map(function (g) { return { group: g[0] }; }),
+          titles: m.groups.filter(function (g) { return g[3]; }).map(function (g) { return { group: g[4] ? 'A past group' : (you || g[5] ? g[0] : 'Another group') }; }),
           bigs: [
-            { value: totalWins, label: 'Weekly Wins', sub: m.groups.map(function (g) { return g[2]; }).join(' + '), style: bigStyle(0) },
+            { value: totalWins, label: 'Weekly Wins', sub: 'across all groups', style: bigStyle(0) },
             { value: m.pct + '%', label: 'Win %', sub: m.picks, style: bigStyle(1) },
             { value: m.lock, label: 'Locks', sub: 'Lock of the Week', style: bigStyle(2) }
           ],

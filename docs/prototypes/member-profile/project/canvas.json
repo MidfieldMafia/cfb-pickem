@@ -54,7 +54,7 @@
       "y": 640,
       "w": 400,
       "fill": "purple",
-      "text": "Settled (2026-11-30):\n• Groups you don't share are not named (\"1 other group\"), their figures still counted.\n• A group the member left keeps its stats but is never named, not even \"left …\".\n• Your own stats are this same page, from a Your stats row on You.\n• Ways in: a member's pennant or name on the Leaderboard (no chevron), in Chat, and on a Live Board game.\n\nTo pick:\n1. A, B or C (or a mix).\n2. Seasons: 2026 only today. Later, a season switch at the top, or a career block plus one row per season?\n3. Postseason: its own block once it has a Week played, or wait for #622's scoring?"
+      "text": "Settled (2026-11-30):\n• Totals always count every group the member has played in, left ones included.\n• Your own: a row for every group you're in now; a group you left has no row and no name.\n• Someone else's: only groups you share are named; their other current groups read \"+ 1 other\"; a group they left has no row.\n• Your own stats are this same page, from a Your stats row on You.\n• Ways in: a member's pennant or name on the Leaderboard (no chevron), in Chat, and on a Live Board game.\n\nTo pick:\n1. A, B or C (or a mix).\n2. Seasons: 2026 only today. Later, a season switch at the top, or a career block plus one row per season?\n3. Postseason: its own block once it has a Week played, or wait for #622's scoring?"
     }
   },
   "designSystems": [
