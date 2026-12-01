@@ -155,6 +155,13 @@
       "when": 1795557686236,
       "tag": "0021_champion-sheet-views",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796085249941,
+      "tag": "0022_champion-card-dismissals",
+      "breakpoints": true
     }
   ]
 }
