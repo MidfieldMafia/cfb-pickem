@@ -12,7 +12,7 @@ import { PhotoCrop } from "./photo-crop";
 /**
  * The pennant picker every "who are you" form shares: the welcome page, a Join
  * Link, and Start a group. Two kinds of pennant live behind it — fifteen flags
- * and 136 school logos — so it is a three-level drill-down rather than one
+ * and 138 school logos — so it is a three-level drill-down rather than one
  * grid, and therefore a client component (#224).
  *
  * Every disc here is the design system's `Pennant`, tinted with the mark's own
