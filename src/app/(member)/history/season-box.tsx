@@ -64,7 +64,7 @@ function Half({
       <p className={`text-[11px] leading-[14px] font-bold tracking-[0.08em] uppercase ${tone}`}>{title}</p>
       {champions ? (
         <>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap justify-center gap-1">
             {champions.members.map((m) => (
               <Pennant key={m.id} avatarId={m.avatarId} name={m.displayName} size={pennant} />
             ))}

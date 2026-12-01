@@ -487,15 +487,15 @@ async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPa
   return { season, played, rows, graded, postseasonOpen, champion: { memberIds, points: crowned[0].totalPoints, corrected } };
 }
 
-/** One season as a group played it, in the shape the champion seam takes. */
+/** One season as a group played it, in the shape `history/seasons` takes. */
 export interface GroupSeasonGrading {
-  season: Season;
+  year: number;
   /** The group's grading, of the Weeks it played whose Deadline has passed. */
   graded: engine.SeasonResult;
   /** Everyone graded, and whether they are still in the group. */
   candidates: ChampionCandidate[];
   /** Each graded member by the engine's id. */
-  members: Map<string, ScoredMember>;
+  named: Map<string, ScoredMember>;
 }
 
 /**
@@ -505,7 +505,7 @@ export interface GroupSeasonGrading {
  */
 export async function groupSeasonGrading(db: Db, groupId: number, season: Season, now: Date = new Date()): Promise<GroupSeasonGrading> {
   const { rows, candidates, grade } = await seasonGrader(db, groupId, now, season);
-  return { season, graded: grade((game) => game), candidates, members: memberIndex(rows) };
+  return { year: season.year, graded: grade((game) => game), candidates, named: memberIndex(rows) };
 }
 
 /** The Leaderboard and the played Weeks, as the read models screens take. */

@@ -17,8 +17,5 @@ import { history, type History } from "./seasons";
  */
 export async function groupHistory(db: Db, groupId: number, now: Date = new Date()): Promise<History<ScoredMember>> {
   const all = await db.select().from(seasons).orderBy(asc(seasons.year));
-  const graded = await Promise.all(all.map((season) => groupSeasonGrading(db, groupId, season, now)));
-  return history(
-    graded.map(({ season, graded: result, candidates, members }) => ({ year: season.year, graded: result, candidates, named: members })),
-  );
+  return history(await Promise.all(all.map((season) => groupSeasonGrading(db, groupId, season, now))));
 }
