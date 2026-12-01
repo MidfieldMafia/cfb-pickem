@@ -111,3 +111,11 @@ export const currentManageHref = cache(async (): Promise<string | null> => {
   const member = await currentMember();
   return member ? manageHref(member, await currentGroupChoice()) : null;
 });
+
+/**
+ * Where the pennant menu's History & Records row goes (#620): the group being
+ * looked at, or null for a member in no group, who gets no row.
+ */
+export const currentHistoryHref = cache(async (): Promise<string | null> => {
+  return (await currentGroupChoice()) === null ? null : "/history";
+});

@@ -1,6 +1,7 @@
 "use client";
 
-import { Trophy, X } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import { Pennant } from "@/components/pennant";
 import { plural } from "@/lib/plural";
@@ -19,13 +20,18 @@ import { championLabel, championSentence, listNames } from "@/lib/results/summar
  * The ✕ in the top-right corner (#616) hides the card at once and fires
  * `onDismiss`, which records it for good on the server. A write that fails
  * still leaves it hidden until the next load, as a Tour's dismissal does.
+ *
+ * Its last line is the way into the group's History & Records (#620).
  */
 export function ChampionCard({
   champion,
   onDismiss,
+  history,
 }: {
   champion: RegularSeasonChampion;
   onDismiss: () => void | Promise<void>;
+  /** The group's History & Records. */
+  history: string;
 }) {
   const [hidden, setHidden] = useState(false);
   if (hidden) return null;
@@ -57,6 +63,10 @@ export function ChampionCard({
       <p className="font-display text-[30px] leading-[34px] font-black text-balance">{listNames(members)}</p>
       <p className="text-sm text-muted-foreground tabular-nums">{plural(points, "point")}</p>
       {corrected ? <p className="text-xs text-muted-foreground">Corrected</p> : null}
+      <Link href={history} className="tap inline-flex items-center gap-1 text-sm font-semibold text-primary no-underline">
+        History &amp; Records
+        <ChevronRight size={16} aria-hidden />
+      </Link>
     </section>
   );
 }

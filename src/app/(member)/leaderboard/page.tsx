@@ -9,14 +9,13 @@ import { MemberMenu } from "@/components/member-menu";
 import { NoGroup } from "@/components/no-group";
 import { WeekLookBand } from "@/components/week-look";
 import { championCardDismissed } from "@/lib/champion/card";
-import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
+import { currentGroupChoice, currentHistoryHref, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { effectiveResult, seasonResult } from "@/lib/results/results";
 import { boardStillAlive } from "@/lib/results/still-alive";
 import { weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
 import { freshSlate } from "@/lib/week/week";
 import { championCardDismissAction } from "../actions";
-import { ChampionCard } from "./champion-card";
 import { LeaderboardTable } from "./leaderboard-table";
 import {
   boardStatusLabel,
@@ -28,6 +27,7 @@ import {
   stripTiles,
   weekInProgress,
 } from "./week-view";
+import { SeasonBoard } from "./season-board";
 import { LiveWeekCard, RevealCard, WeekStrip } from "./week-strip";
 import { WeeklyScoreList } from "./weekly-score";
 
@@ -51,7 +51,9 @@ import { WeeklyScoreList } from "./weekly-score";
  * Once Week 13 is settled the Season board opens on the Regular Season
  * Champion's card (#589), above the table, from the same pass, and the
  * champion's row wears the Trophy. The card's ✕ hides it from that member for
- * the season, on every device (#616); the Trophy stays.
+ * the season, on every device (#616); the Trophy stays. The card links to the
+ * group's History & Records, and without the card a link card under the
+ * standings does instead (#620).
  *
  * From Week 14's publish there are two boards (ADR 0002, #610): the Season
  * board stops at Week 13, and the Postseason board starts everyone from zero
@@ -102,6 +104,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
       : null;
   // Before the national championship's Week kicks off, who can still finish first on the Postseason board.
   const alive = boardStillAlive(board, rows, played, slate, now);
+  const table = (
+    <>
+      <LeaderboardTable rows={rows} viewerId={member.id} championId={championId} stillAlive={alive} />
+      {arrowsSince ? (
+        <p className="pt-3 text-sm text-muted-foreground">Arrows are places moved since Week {arrowsSince}.</p>
+      ) : null}
+    </>
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 pb-8">
@@ -112,7 +122,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             ? `${season.season.year} · ${boardStatusLabel(view, onBoard)}`
             : `${season.season.year} · Week ${view.week.weekNumber} · ${view.complete ? "Final" : "In progress"}`
         }
-        right={<MemberMenu member={member} group={<GroupSwitcher choice={choice} />} manage={await currentManageHref()} />}
+        right={
+          <MemberMenu
+            member={member}
+            group={<GroupSwitcher choice={choice} />}
+            manage={await currentManageHref()}
+            history={await currentHistoryHref()}
+          />
+        }
       />
       <WeekLookBand className="-mt-4" />
 
@@ -148,23 +165,18 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
               />
               {won ? <p className="pt-3 text-sm text-muted-foreground">{won}.</p> : null}
             </>
+          ) : board === "season" ? (
+            // Keyed by group, so a ✕ tapped in one group does not hide another's card after a switch.
+            <SeasonBoard
+              key={choice.current.id}
+              champion={championCard}
+              onDismiss={championCardDismissAction.bind(null, choice.current.id)}
+              history="/history"
+            >
+              {table}
+            </SeasonBoard>
           ) : (
-            <>
-              {championCard ? (
-                <div className="pb-4">
-                  {/* Keyed by group, so a ✕ tapped in one group does not hide another's card after a switch. */}
-                  <ChampionCard
-                    key={choice.current.id}
-                    champion={championCard}
-                    onDismiss={championCardDismissAction.bind(null, choice.current.id)}
-                  />
-                </div>
-              ) : null}
-              <LeaderboardTable rows={rows} viewerId={member.id} championId={championId} stillAlive={alive} />
-              {arrowsSince ? (
-                <p className="pt-3 text-sm text-muted-foreground">Arrows are places moved since Week {arrowsSince}.</p>
-              ) : null}
-            </>
+            table
           )}
         </section>
 

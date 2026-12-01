@@ -423,12 +423,15 @@ export function LiveBoard({
   initial,
   viewer,
   manage,
+  history,
   switcher,
   openGameId: startGameId = null,
 }: {
   initial: WeekStateJson;
   viewer: MemberJson;
   manage?: string | null;
+  /** The pennant menu's History & Records row, from `currentHistoryHref`. */
+  history?: string | null;
   /**
    * The group name, rendered on the server and handed down. This file is
    * `"use client"`, so it cannot build the switcher itself: `groups/current.ts`
@@ -467,7 +470,7 @@ export function LiveBoard({
         <AppHeader
           title="Live Board"
           sub={sub}
-          right={<MemberMenu member={viewer} group={switcher} manage={manage} />}
+          right={<MemberMenu member={viewer} group={switcher} manage={manage} history={history} />}
         />
       </div>
       <WeekLookBand className="-mt-3" />
