@@ -202,3 +202,111 @@ describe("the response", () => {
     expect(fetch.calls).toHaveLength(1);
   });
 });
+
+/**
+ * An app Week past 14 is not CFBD's week of that number (#621, #608): CFBD
+ * files every bowl and CFP game as `postseason` week 1, so Weeks 15 to 18 ask
+ * for that one week and keep only the games inside their own dates.
+ */
+describe("the postseason Weeks", () => {
+  /** A postseason game as `/games` lists it, with only what the window reads filled in. */
+  const bowl = (id: number, startDate: string) => ({ id, startDate, seasonType: "postseason", week: 1 });
+  const POSTSEASON = [
+    bowl(1, "2026-12-15T23:00:00.000Z"), // Tue Dec 15, Salute to Veterans: Week 15
+    bowl(2, "2026-12-20T01:00:00.000Z"), // Sat Dec 19, 8 p.m. ET, CFP First Round: still Week 15
+    bowl(3, "2026-12-21T19:00:00.000Z"), // Mon Dec 21: Week 16
+    bowl(4, "2027-01-03T00:30:00.000Z"), // Sat Jan 2, 7:30 p.m. ET: still Week 16
+    bowl(5, "2027-01-15T00:30:00.000Z"), // Thu Jan 14, Orange Bowl semifinal: Week 17
+    bowl(6, "2027-01-26T00:30:00.000Z"), // Mon Jan 25, National Championship: Week 18
+  ];
+
+  test("Week 14 is still CFBD's regular week 14: Championship Week", async () => {
+    const fetch = spyFetch();
+    await httpCfbd("secret", fetch.impl).games({ year: 2026, week: 14 });
+
+    expect(paramsOf(fetch.only().url)).toEqual({ year: "2026", week: "14", seasonType: "regular", classification: "fbs" });
+  });
+
+  test("Week 15 asks for CFBD's postseason week 1 and keeps the games from Sat Dec 12 to Sat Dec 19", async () => {
+    const fetch = spyFetch(POSTSEASON);
+    const games = await httpCfbd("secret", fetch.impl).games({ year: 2026, week: 15 });
+
+    expect(paramsOf(fetch.only().url)).toEqual({ year: "2026", week: "1", seasonType: "postseason", classification: "fbs" });
+    expect(games.map((g) => g.id)).toEqual([1, 2]);
+  });
+
+  test("Weeks 16, 17 and 18 each keep only their own games", async () => {
+    const fetch = spyFetch(POSTSEASON);
+    const client = httpCfbd("secret", fetch.impl);
+
+    const ids = async (week: number) => (await client.games({ year: 2026, week })).map((g) => g.id);
+    expect(await ids(16)).toEqual([3, 4]);
+    expect(await ids(17)).toEqual([5]);
+    expect(await ids(18)).toEqual([6]);
+  });
+
+  test("Army–Navy is never a candidate: it is regular week 15, which no app Week asks for", async () => {
+    // Sat Dec 12, 2026, 3 p.m. ET: inside Week 15's dates, but CFBD files it
+    // as `regular` week 15, and Week 15 reads only `postseason` games.
+    const armyNavy = { id: 401862844, startDate: "2026-12-12T20:00:00.000Z", seasonType: "regular", week: 15 };
+    const asked: Record<string, string>[] = [];
+    const impl = (async (input: URL | RequestInfo) => {
+      const params = paramsOf(new URL(String(input)));
+      asked.push(params);
+      const body = params.seasonType === "regular" && params.week === "15" ? [armyNavy] : POSTSEASON;
+      return { ok: true, status: 200, headers: new Headers(), json: async () => body } as Response;
+    }) as typeof fetch;
+
+    const games = await httpCfbd("secret", impl).games({ year: 2026, week: 15 });
+
+    expect(games.map((g) => g.id)).not.toContain(401862844);
+    expect(asked).toEqual([{ year: "2026", week: "1", seasonType: "postseason", classification: "fbs" }]);
+  });
+
+  test("every other week-scoped call for a postseason Week asks for postseason week 1", async () => {
+    const fetch = spyFetch();
+    const client = httpCfbd("secret", fetch.impl);
+    const week = { year: 2026, week: 18 };
+
+    await client.lines(week);
+    await client.media(week);
+    await client.pregameWinProbability(week);
+    await client.weather(week);
+    await client.gameTeamStats(week);
+    await client.gamePlayerStats(week);
+
+    const postseason = { year: "2026", week: "1", seasonType: "postseason" };
+    expect(fetch.calls.map(({ url }) => [url.pathname, paramsOf(url)])).toEqual([
+      ["/lines", postseason],
+      ["/games/media", postseason],
+      ["/metrics/wp/pregame", postseason],
+      ["/games/weather", postseason],
+      ["/games/teams", { ...postseason, classification: "fbs" }],
+      ["/games/players", { ...postseason, classification: "fbs" }],
+    ]);
+  });
+
+  test("lines, TV and weather keep only the Week's games, by the kickoff each row carries", async () => {
+    const client = httpCfbd(
+      "secret",
+      spyFetch([
+        { id: 1, startDate: "2026-12-15T23:00:00.000Z", startTime: "2026-12-15T23:00:00.000Z" },
+        { id: 6, startDate: "2027-01-26T00:30:00.000Z", startTime: "2027-01-26T00:30:00.000Z" },
+      ]).impl,
+    );
+    const week = { year: 2026, week: 18 };
+
+    expect((await client.lines(week)).map((g) => g.id)).toEqual([6]);
+    expect((await client.media(week)).map((g) => g.id)).toEqual([6]);
+    expect((await client.weather(week)).map((g) => g.id)).toEqual([6]);
+  });
+
+  test("a season with no postseason dates kept is refused rather than read as one long Week", async () => {
+    const fetch = spyFetch(POSTSEASON);
+
+    await expect(httpCfbd("secret", fetch.impl).games({ year: 2031, week: 15 })).rejects.toThrow(
+      "There are no postseason dates for 2031 yet.",
+    );
+    expect(fetch.calls).toHaveLength(0);
+  });
+});

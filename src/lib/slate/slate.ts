@@ -13,6 +13,7 @@ import type { CfbdClient } from "@/lib/cfbd/types";
 import type { Commissioner } from "@/lib/members/authority";
 import { Refusal } from "@/lib/refusal";
 import { effectiveResult } from "@/lib/results/result";
+import { POSTSEASON_FINAL_WEEK } from "@/lib/scoring/stretch";
 import type { RainChanceSource } from "@/lib/weather/open-meteo";
 
 export class InvalidSlate extends Refusal {}
@@ -33,8 +34,11 @@ export interface Slate {
   deadline: Date | null;
 }
 
-/** The last week a season can reach: the regular season plus conference championship week. */
-export const MAX_WEEK_NUMBER = 15;
+/**
+ * The last week a season can reach: the Postseason's last, Week 18 (#621).
+ * Weeks 15 to 18 read CFBD's postseason by their dates (`cfbdWeekOf`).
+ */
+export const MAX_WEEK_NUMBER = POSTSEASON_FINAL_WEEK;
 
 /** Every week number a commissioner can open, for the console's chooser. */
 export const WEEK_NUMBERS = Array.from({ length: MAX_WEEK_NUMBER }, (_, i) => i + 1);
