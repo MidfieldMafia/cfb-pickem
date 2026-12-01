@@ -91,7 +91,7 @@ export function qualifies(played: number, settled: number): boolean {
   return played * MINIMUM_SHARE.of >= settled * MINIMUM_SHARE.at;
 }
 
-/** A Week's settled Played Weeks, a regular-season Week at a time. */
+/** One season cut to its settled regular-season Weeks. */
 interface SettledSeason<M> {
   source: GroupSeason<M>;
   weeks: WeekResult[];
@@ -155,7 +155,8 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
     rows.map((row) => ({ memberId: row.memberId, year: source.year, value: row, qualified: qualifies(row.weeksPlayed, weeks.length) })),
   );
 
-  const points = (n: number) => (n === 1 ? "point" : "points");
+  /** "point" or "points", "win" or "wins": the unit after a count. */
+  const unit = (count: number, word: string) => (count === 1 ? word : `${word}s`);
 
   const topScore = best(
     weekScores.filter((e) => e.value.points > 0),
@@ -200,8 +201,8 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
     {
       name: "Weekly Score",
       hasWeek: true,
-      week: mark(topScore, (s) => String(s.points), (s) => points(s.points), weeksWhen(topScore)),
-      season: mark(topPoints, (r) => String(r.totalPoints), (r) => points(r.totalPoints), seasonsWhen(topPoints)),
+      week: mark(topScore, (s) => String(s.points), (s) => unit(s.points, "point"), weeksWhen(topScore)),
+      season: mark(topPoints, (r) => String(r.totalPoints), (r) => unit(r.totalPoints, "point"), seasonsWhen(topPoints)),
     },
     {
       name: "Tiebreaker Guess",
@@ -218,7 +219,7 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
       name: "Weekly Wins",
       hasWeek: false,
       week: null,
-      season: mark(mostWins, (r) => String(r.weeklyWins), (r) => (r.weeklyWins === 1 ? "win" : "wins"), seasonsWhen(mostWins)),
+      season: mark(mostWins, (r) => String(r.weeklyWins), (r) => unit(r.weeklyWins, "win"), seasonsWhen(mostWins)),
     },
     {
       name: "Lock record",
@@ -240,7 +241,6 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
     },
   ];
 }
-
 
 /**
  * The History page's Records button line: "Best Week: Marcus, 110 points",
