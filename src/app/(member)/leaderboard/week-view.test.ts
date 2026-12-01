@@ -145,8 +145,8 @@ describe("each board's Weeks", () => {
     expect(boardStatusLabel("postseason", [week(14, true)])).toBe("through Week 14");
   });
 
-  test("the Postseason board is before Championship Week until its first Week is played, and Season before Week 1", () => {
-    expect(boardStatusLabel("postseason", [])).toBe("before Championship Week");
+  test("the Postseason board is before Week 14 until its first Week is played, and Season before Week 1", () => {
+    expect(boardStatusLabel("postseason", [])).toBe("before Week 14");
     expect(boardStatusLabel("season", [])).toBe("before Week 1");
   });
 

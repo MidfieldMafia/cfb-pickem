@@ -9,7 +9,7 @@ import type { GradedWeek } from "@/lib/results/results";
 import type { LeaderboardRow } from "@/lib/results/json";
 import { ordinal, seasonStatusLabel } from "@/lib/results/summary";
 import { plural } from "@/lib/plural";
-import { stretchOf, type Stretch } from "@/lib/scoring";
+import { REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "@/lib/scoring";
 import { weekParam } from "@/lib/slate/slate";
 
 /** `?week=season` names the Season view outright; without it, a live Week would take the default back. */
@@ -49,12 +49,13 @@ export function boardWeeks(played: readonly GradedWeek[], board: Stretch): Grade
 
 /**
  * How far a board has got, for the header: "through Week 13", "Week 14 in
- * progress". The Postseason board is "before Championship Week" until its
- * first Week is played, which names the Week rather than its number.
+ * progress". The Postseason board is "before Week 14" until its first Week is
+ * played, the number worked out from the regular season's last Week so the
+ * copy holds none, and short enough for the header's one-line sub-line at 360px.
  */
 export function boardStatusLabel(board: Stretch, weeks: readonly GradedWeek[]): string {
   const latest = weeks[weeks.length - 1];
-  if (!latest && board === "postseason") return "before Championship Week";
+  if (!latest && board === "postseason") return `before Week ${REGULAR_SEASON_FINAL_WEEK + 1}`;
   return seasonStatusLabel(latest);
 }
 
