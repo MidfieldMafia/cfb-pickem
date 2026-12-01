@@ -31,7 +31,7 @@ describe("consoleWeek", () => {
     const { db, jonah, week } = await publishWeek2();
     await consoleWeek(db, jonah, "9");
 
-    for (const param of [undefined, "", "abc", "0", "16", "2.5"]) {
+    for (const param of [undefined, "", "abc", "0", "19", "2.5"]) {
       expect((await consoleWeek(db, jonah, param)).week.id).toBe(week.id);
     }
     // The Slate it hands back is the published one, games and all.
