@@ -58,6 +58,12 @@ export function stillAlive(board: readonly AliveRow[], lastWeek: readonly AliveS
   return { alive, clinched: alive.length === 1 };
 }
 
+/** What the mark reads of the published Slate: its Week's number and its games. */
+export interface AliveSlate {
+  week: { weekNumber: number };
+  games: readonly Game[];
+}
+
 /**
  * True on the published Slate of Week `lastWeek` while none of its games has
  * kicked off (Void ones set aside, as they never play): the only time the mark
@@ -66,7 +72,7 @@ export function stillAlive(board: readonly AliveRow[], lastWeek: readonly AliveS
  * feed reports under way ahead of its kickoff time ends it too.
  */
 export function beforeWeekKickoff(
-  slate: { week: { weekNumber: number }; games: readonly Game[] } | null,
+  slate: AliveSlate | null,
   lastWeek: number,
   now: Date,
 ): boolean {
@@ -76,9 +82,9 @@ export function beforeWeekKickoff(
 }
 
 /**
- * The mark for the board on screen (`board` null for one Week's standings),
- * `rows` being that board's:
- * only the Postseason board, before Week `POSTSEASON_FINAL_WEEK` kicks off.
+ * The mark for the board on screen, whose rows are `rows` (`board` is null on
+ * one Week's standings): only the Postseason board wears it, before Week
+ * `POSTSEASON_FINAL_WEEK`, the national championship's, kicks off.
  * That Week's Weekly Scores, its `maxPoints` among them, exist from its
  * Deadline, when it joins `played`, so there is nothing to read before then.
  * The Season board is never marked again (#605): its last Week, Week 13, is
@@ -88,7 +94,7 @@ export function boardStillAlive(
   board: Stretch | null,
   rows: readonly AliveRow[],
   played: readonly { week: { weekNumber: number }; scores: readonly AliveScore[] }[],
-  slate: { week: { weekNumber: number }; games: readonly Game[] } | null,
+  slate: AliveSlate | null,
   now: Date,
 ): StillAlive | null {
   if (board !== "postseason") return null;
