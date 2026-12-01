@@ -19,6 +19,7 @@ export const config = {
     "/picks/:path*",
     "/live/:path*",
     "/leaderboard/:path*",
+    "/history/:path*",
     "/chat/:path*",
     "/you/:path*",
     "/settings/:path*",
