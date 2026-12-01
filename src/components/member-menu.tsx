@@ -28,7 +28,7 @@ export function MemberMenu({
     <DSMemberMenu avatar={findAvatar(member.avatarId)} displayName={member.displayName} group={group} manage={manage}>
       {history ? (
         <Link href={history} className={MENU_ROW}>
-          <Book size={16} className="shrink-0 text-secondary" aria-hidden />
+          <Book size={16} className="shrink-0 text-primary" aria-hidden />
           History &amp; Records
         </Link>
       ) : null}
