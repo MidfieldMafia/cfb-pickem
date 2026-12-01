@@ -3,7 +3,7 @@
 import { Trophy } from "lucide-react";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { LOOK_KEY } from "@/lib/launch";
-import type { WeekLook } from "@/lib/week/look";
+import { WEEK_LOOKS, type WeekLook } from "@/lib/week/look";
 import { rivalryOf } from "@/lib/week/rivalry";
 
 /**
@@ -33,33 +33,50 @@ export function useWeekLook(): WeekLook | null {
 /** The band's own height (its `h-7`), for anything that sticks just below it. */
 export const BAND_HEIGHT = 28;
 
+/** The words each Look's band reads. */
+const LOOK_LABEL: Record<WeekLook, string> = { rivalry: "Rivalry Week", championship: "Championship Week" };
+
 /**
- * The 28px rust strip that reads RIVALRY WEEK between two hairlines. Its
- * markup only: `RivalryBand` decides when it shows on a member screen, and the
- * launch screen's CSS decides there.
+ * The 28px rust strip that reads the Look's name (RIVALRY WEEK, CHAMPIONSHIP
+ * WEEK) between two hairlines. Its markup only: `WeekLookBand` decides when it
+ * shows on a member screen, and the launch screen's CSS decides there.
  */
-export function RivalryStrip({ className = "" }: { className?: string }) {
+export function WeekLookStrip({ look, className = "" }: { look: WeekLook; className?: string }) {
   return (
     <div
+      data-look={look}
       className={`flex h-7 shrink-0 items-center justify-center gap-2 bg-secondary text-secondary-foreground ${className}`}
     >
       <span aria-hidden className="h-px w-6 bg-current" />
-      <span className="text-xs leading-none font-bold tracking-[0.08em] uppercase">Rivalry Week</span>
+      <span className="text-xs leading-none font-bold tracking-[0.08em] uppercase">{LOOK_LABEL[look]}</span>
       <span aria-hidden className="h-px w-6 bg-current" />
     </div>
   );
 }
 
 /**
- * The Rivalry Week band, for directly under a member screen's header. It sticks
+ * The band under the launch Wordmark. It paints before any layout has read the
+ * Week, so it renders one strip per Look, each marked `data-look`, and
+ * `globals.css` shows only the one matching the Look LAUNCH_GUARD put on
+ * <html data-look>.
+ */
+export function LaunchLookStrips({ className = "" }: { className?: string }) {
+  return WEEK_LOOKS.map((look) => (
+    <WeekLookStrip key={look} look={look} className={`launch-look ${className}`} />
+  ));
+}
+
+/**
+ * The Week's Look band, for directly under a member screen's header. It sticks
  * at the top once the header has scrolled away, so the Look never scrolls off
  * with the content. Nothing at all renders while the Look is off. A screen
  * whose column spaces its children cancels that gap with `className`, so the
  * band meets the header.
  */
-export function RivalryBand({ className = "" }: { className?: string }) {
-  if (useWeekLook() !== "rivalry") return null;
-  return <RivalryStrip className={`sticky top-[env(safe-area-inset-top)] z-10 self-stretch ${className}`} />;
+export function WeekLookBand({ className = "" }: { className?: string }) {
+  const look = useWeekLook();
+  if (!look) return null;
+  return <WeekLookStrip look={look} className={`sticky top-[env(safe-area-inset-top)] z-10 self-stretch ${className}`} />;
 }
 
 /**
