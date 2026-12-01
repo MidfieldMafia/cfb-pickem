@@ -17,6 +17,7 @@ import {
   InvalidSlate,
   openWeek,
   publishedSlate,
+  publishedWeekNumbers,
   publishSlate,
   refreshFromFeed,
   refreshUpcomingSlates,
@@ -25,6 +26,7 @@ import {
   setTiebreaker,
   slateFor,
   SlatePublished,
+  activeSeason,
 } from "./slate";
 import { voidGame } from "@/lib/results/writes";
 
@@ -62,6 +64,21 @@ describe("slate builder", () => {
       "Ohio State at Texas",
     ]);
     expect(live?.games[1]).toMatchObject({ awayRank: 1, homeRank: 5, spread: "Texas -1.5" });
+  });
+
+  test("published week numbers are the published Slates only, whether or not their Deadline has passed", async () => {
+    const { db, jonah, candidate } = await setup();
+    const season = await activeSeason(db);
+    expect(await publishedWeekNumbers(db, season)).toEqual([]);
+
+    const week = await openWeek(db, jonah, 2);
+    await openWeek(db, jonah, 3);
+    const texas = await addGame(db, jonah, week.id, candidate(OHIO_STATE_AT_TEXAS));
+    await setTiebreaker(db, jonah, week.id, texas.id);
+    expect(await publishedWeekNumbers(db, season)).toEqual([]);
+
+    await publishSlate(db, jonah, week.id, TUESDAY_BEFORE);
+    expect(await publishedWeekNumbers(db, season)).toEqual([2]);
   });
 
   test("the deadline defaults to the earliest kickoff and can move earlier, never later", async () => {
