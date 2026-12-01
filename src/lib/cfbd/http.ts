@@ -78,9 +78,7 @@ export function httpCfbd(apiKey: string, fetchImpl: typeof fetch = fetch): CfbdC
   async function weekly<T>(
     path: string,
     q: WeekQuery,
-    extra: Record<string, string> = {},
-    kickoff?: (row: T) => string,
-    signal?: AbortSignal,
+    { extra = {}, kickoff, signal }: { extra?: Record<string, string>; kickoff?: (row: T) => string; signal?: AbortSignal } = {},
   ): Promise<T[]> {
     const cfbdWeek = cfbdWeekOf(q);
     const rows = await get<T[]>(
@@ -94,23 +92,23 @@ export function httpCfbd(apiKey: string, fetchImpl: typeof fetch = fetch): CfbdC
   const fbs = { classification: "fbs" };
 
   return {
-    games: (q) => weekly("/games", q, fbs, (g) => g.startDate),
+    games: (q) => weekly("/games", q, { extra: fbs, kickoff: (g) => g.startDate }),
     // No year or week: the endpoint has neither, and answers the week being played.
     scoreboard: () => get("/scoreboard", { classification: "fbs" }),
     livePlays: (gameId) => get("/live/plays", { gameId }, AbortSignal.timeout(LIVE_PLAYS_TIMEOUT_MS)),
     gameTeamStats: (q) =>
-      weekly("/games/teams", q, fbs, undefined, AbortSignal.timeout(STATS_TIMEOUT_MS)),
+      weekly("/games/teams", q, { extra: fbs, signal: AbortSignal.timeout(STATS_TIMEOUT_MS) }),
     gamePlayerStats: (q) =>
-      weekly("/games/players", q, fbs, undefined, AbortSignal.timeout(STATS_TIMEOUT_MS)),
+      weekly("/games/players", q, { extra: fbs, signal: AbortSignal.timeout(STATS_TIMEOUT_MS) }),
     roster: (year) => get("/roster", { year }, AbortSignal.timeout(STATS_TIMEOUT_MS)),
     rankings: (year) => get("/rankings", { year, seasonType: "regular" }),
-    lines: (q) => weekly("/lines", q, {}, (g) => g.startDate),
+    lines: (q) => weekly("/lines", q, { kickoff: (g) => g.startDate }),
     seasonGames: (year) => get("/games", { year, seasonType: "regular", classification: "fbs" }),
     records: (year) => get("/records", { year }),
     teamStats: (year) => get("/stats/season", { year }),
-    media: (q) => weekly("/games/media", q, {}, (m) => m.startTime),
+    media: (q) => weekly("/games/media", q, { kickoff: (m) => m.startTime }),
     pregameWinProbability: (q) => weekly("/metrics/wp/pregame", q),
     venues: () => get("/venues"),
-    weather: (q) => weekly("/games/weather", q, {}, (w) => w.startTime),
+    weather: (q) => weekly("/games/weather", q, { kickoff: (w) => w.startTime }),
   };
 }
