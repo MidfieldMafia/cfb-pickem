@@ -13,6 +13,8 @@ import { readFeedbackScreenshot, readOneFeedback, readOpenFeedback, type Feedbac
 import { sendFromForm } from "./route";
 
 const KEY = "s3cret-read-key";
+const PHONE = "TestPhone/1.0";
+const SHOT = { width: 739, height: 1600 };
 
 function request(authorization?: string): Request {
   return new Request("https://slate.example/api/feedback", {
@@ -33,12 +35,18 @@ function routeFor(db: Db | null, key: string | undefined): FeedbackReadRoute {
   };
 }
 
-function send(db: Db, member: Member, fields: { kind?: string; text?: string; screenshot?: Uint8Array }, now = THURSDAY) {
+type Fields = { kind?: string; text?: string; screenshot?: Uint8Array };
+
+/** Posts the You screen's send form as `member` at `now`, from a phone whose user agent names no one. */
+function send(db: Db, member: Member, fields: Fields, now = THURSDAY) {
   const data = new FormData();
   data.append("kind", fields.kind ?? "bug");
   data.append("text", fields.text ?? "The board froze on the 3:30 games.");
-  if (fields.screenshot) data.append("screenshot", new File([fields.screenshot.slice()], "shot.jpg", { type: "image/jpeg" }));
-  return sendFromForm({ db, requireMember: async () => member, userAgent: async () => "TestPhone/1.0", now: () => now }, data);
+  if (fields.screenshot) {
+    data.append("screenshot", new File([fields.screenshot.slice()], "shot.jpg", { type: "image/jpeg" }));
+  }
+  const route = { db, requireMember: async () => member, userAgent: async () => PHONE, now: () => now };
+  return sendFromForm(route, data);
 }
 
 /** Each of the three handlers, called on `request` for Feedback `id`. */
@@ -49,7 +57,9 @@ const handlers = {
 };
 
 describe("refusing", () => {
-  test.each(Object.entries(handlers))("%s answers 404 when FEEDBACK_READ_KEY is unset, even with a bearer", async (_name, handle) => {
+  const each = test.each(Object.entries(handlers));
+
+  each("%s answers 404 when FEEDBACK_READ_KEY is unset, even with a bearer", async (_name, handle) => {
     for (const key of [undefined, ""]) {
       const response = await handle(routeFor(null, key), request("Bearer "));
       expect(response.status).toBe(404);
@@ -57,8 +67,9 @@ describe("refusing", () => {
     expect((await handle(routeFor(null, undefined), withKey())).status).toBe(404);
   });
 
-  test.each(Object.entries(handlers))("%s answers 401 to a missing or wrong bearer, before any read", async (_name, handle) => {
-    for (const authorization of [undefined, "", KEY, `Bearer ${KEY}x`, `Bearer ${KEY.slice(1)}`, `Basic ${KEY}`, `bearer ${KEY}`]) {
+  each("%s answers 401 to a missing or wrong bearer, before any read", async (_name, handle) => {
+    const wrong = [undefined, "", KEY, `Bearer ${KEY}x`, `Bearer ${KEY.slice(1)}`, `Basic ${KEY}`, `bearer ${KEY}`];
+    for (const authorization of wrong) {
       const response = await handle(routeFor(null, KEY), request(authorization));
       expect(response.status).toBe(401);
       expect(response.headers.get("Cache-Control")).toBe("private, no-store");
@@ -68,14 +79,17 @@ describe("refusing", () => {
 
 /** No member id, name, display name or photo anywhere in what was answered. */
 function expectNoMember(body: string, member: Member) {
-  for (const word of ["member", "displayName", "display_name", "avatar", "photo", "name"]) expect(body).not.toContain(word);
+  for (const word of ["member", "displayName", "display_name", "avatar", "photo", "name"]) {
+    expect(body).not.toContain(word);
+  }
   expect(body).not.toContain(member.displayName);
 }
 
 describe("one Feedback", () => {
   test("answers its fields and whether it has a screenshot, and nothing else", async () => {
     const { db, grandma } = await seedWeek2();
-    const { sent } = await send(db, grandma, { kind: "idea", text: "A dark mode for night games.", screenshot: await jpeg({ width: 739, height: 1600 }) });
+    const shot = await jpeg(SHOT);
+    const { sent } = await send(db, grandma, { kind: "idea", text: "A dark mode for night games.", screenshot: shot });
 
     const response = await readOneFeedback(routeFor(db, KEY), withKey(), { id: String(sent) });
 
@@ -86,7 +100,7 @@ describe("one Feedback", () => {
       id: sent,
       kind: "idea",
       text: "A dark mode for night games.",
-      userAgent: "TestPhone/1.0",
+      userAgent: PHONE,
       createdAt: "2026-09-10T20:00:00.000Z",
       doneAt: null,
       hasScreenshot: true,
@@ -110,7 +124,8 @@ describe("the open list", () => {
     const HOUR = 60 * 60 * 1000;
     const later = await send(db, grandma, { text: "Later." }, new Date(THURSDAY.getTime() + 2 * HOUR));
     const done = await send(db, jonah, { text: "Done already." }, THURSDAY);
-    const earlier = await send(db, jonah, { kind: "idea", text: "Earlier.", screenshot: await jpeg({ width: 739, height: 1600 }) }, new Date(THURSDAY.getTime() - HOUR));
+    const shot = await jpeg(SHOT);
+    const earlier = await send(db, jonah, { kind: "idea", text: "Earlier.", screenshot: shot }, new Date(THURSDAY.getTime() - HOUR));
     await setFeedbackDone(db, jonah, done.sent!, true, THURSDAY);
 
     const response = await readOpenFeedback(routeFor(db, KEY), withKey());
@@ -123,7 +138,7 @@ describe("the open list", () => {
         id: earlier.sent,
         kind: "idea",
         text: "Earlier.",
-        userAgent: "TestPhone/1.0",
+        userAgent: PHONE,
         createdAt: "2026-09-10T19:00:00.000Z",
         doneAt: null,
         hasScreenshot: true,
@@ -132,7 +147,7 @@ describe("the open list", () => {
         id: later.sent,
         kind: "bug",
         text: "Later.",
-        userAgent: "TestPhone/1.0",
+        userAgent: PHONE,
         createdAt: "2026-09-10T22:00:00.000Z",
         doneAt: null,
         hasScreenshot: false,
@@ -154,7 +169,7 @@ describe("the open list", () => {
 describe("the screenshot", () => {
   test("answers the JPEG bytes, never cached", async () => {
     const { db, grandma } = await seedWeek2();
-    const shot = await jpeg({ width: 739, height: 1600 });
+    const shot = await jpeg(SHOT);
     const { sent } = await send(db, grandma, { screenshot: shot });
 
     const response = await readFeedbackScreenshot(routeFor(db, KEY), withKey(), { id: String(sent) });

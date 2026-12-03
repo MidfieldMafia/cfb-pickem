@@ -11,10 +11,11 @@
  * shows nothing is here; a missing or wrong bearer answers 401.
  */
 import "server-only";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { asc, eq, isNull } from "drizzle-orm";
 import { feedback, feedbackScreenshots, type FeedbackKind } from "@/db/schema";
 import type { Db } from "@/db/types";
+import { screenshotResponse } from "./feedback";
 
 export interface FeedbackReadRoute {
   /** Called only once the bearer has passed. */
@@ -29,10 +30,13 @@ const NO_STORE = "private, no-store";
 function refusal(route: FeedbackReadRoute, request: Request): Response | null {
   const key = route.key();
   if (!key) return empty(404);
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const wanted = Buffer.from(`Bearer ${key}`);
-  if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return empty(401);
-  return null;
+  // Digests, so the comparison takes the same time whatever the length given and says nothing of the key's.
+  const given = digest(request.headers.get("authorization") ?? "");
+  return timingSafeEqual(given, digest(`Bearer ${key}`)) ? null : empty(401);
+}
+
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value).digest();
 }
 
 function empty(status: number): Response {
@@ -67,7 +71,10 @@ function selectRecords(db: Db) {
     .$dynamic();
 }
 
-function toRecord({ screenshot, ...row }: { screenshot: number | null } & Omit<FeedbackRecord, "hasScreenshot">): FeedbackRecord {
+function toRecord({
+  screenshot,
+  ...row
+}: { screenshot: number | null } & Omit<FeedbackRecord, "hasScreenshot">): FeedbackRecord {
   return { ...row, hasScreenshot: screenshot !== null };
 }
 
@@ -82,7 +89,11 @@ function json(body: unknown): Response {
 }
 
 /** `GET /api/feedback/<id>`: that Feedback, or 404. */
-export async function readOneFeedback(route: FeedbackReadRoute, request: Request, params: { id: string }): Promise<Response> {
+export async function readOneFeedback(
+  route: FeedbackReadRoute,
+  request: Request,
+  params: { id: string },
+): Promise<Response> {
   const refused = refusal(route, request);
   if (refused) return refused;
   const id = feedbackId(params.id);
@@ -114,10 +125,5 @@ export async function readFeedbackScreenshot(
   if (refused) return refused;
   const id = feedbackId(params.id);
   if (id === null) return empty(404);
-  const row = await route.db().query.feedbackScreenshots.findFirst({ where: eq(feedbackScreenshots.feedbackId, id) });
-  if (!row) return empty(404);
-  const bytes = Buffer.from(row.bytes, "base64");
-  return new Response(bytes, {
-    headers: { "Content-Type": "image/jpeg", "Content-Length": String(bytes.length), "Cache-Control": NO_STORE },
-  });
+  return screenshotResponse(route.db(), id);
 }
