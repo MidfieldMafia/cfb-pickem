@@ -1,5 +1,5 @@
 import { standings } from "./score-season";
-import { POSTSEASON_FINAL_WEEK, REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "./stretch";
+import { FINAL_WEEK, stretchOf, type Stretch } from "./stretch";
 import type { LeaderboardRow, Member, SeasonResult } from "./types";
 
 /** A member who could be crowned: anyone graded, and whether they are still in the group. */
@@ -40,9 +40,6 @@ export function regularSeasonChampions(season: SeasonResult, members: readonly C
 export function postseasonChampions(season: SeasonResult, members: readonly ChampionCandidate[]): LeaderboardRow[] {
   return crowned(season, members, "postseason");
 }
-
-/** The last Week of each board: the one whose settling crowns its champion. */
-const FINAL_WEEK: Record<Stretch, number> = { season: REGULAR_SEASON_FINAL_WEEK, postseason: POSTSEASON_FINAL_WEEK };
 
 function crowned(season: SeasonResult, members: readonly ChampionCandidate[], stretch: Stretch): LeaderboardRow[] {
   const finalWeek = FINAL_WEEK[stretch];

@@ -11,9 +11,9 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { championSheetViews, championTitles, weeks, type Member } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { memberGroups } from "@/lib/groups/memberships";
-import type { Champion, ChampionTitle, ScoredMember } from "@/lib/results/json";
-import { seasonResult, type SeasonResult } from "@/lib/results/results";
-import { POSTSEASON_FINAL_WEEK, REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
+import type { ChampionTitle, ScoredMember } from "@/lib/results/json";
+import { championOf, seasonResult } from "@/lib/results/results";
+import { FINAL_WEEK } from "@/lib/scoring";
 import { activeSeason, deadlinePassed } from "@/lib/slate/slate";
 import { isChampionTitle } from "./card";
 
@@ -33,14 +33,6 @@ export interface ChampionSheet {
  * title it was rendered for, so this is a forged or stale POST.
  */
 export class InvalidChampionSheet extends Error {}
-
-/** The Week whose settling crowns each title. */
-const FINAL_WEEK: Record<ChampionTitle, number> = { season: REGULAR_SEASON_FINAL_WEEK, postseason: POSTSEASON_FINAL_WEEK };
-
-/** `title`'s champion in a graded season. */
-function championOf(result: SeasonResult, title: ChampionTitle): Champion | null {
-  return title === "season" ? result.champion : result.postseasonChampion;
-}
 
 /**
  * The sheet to open for `memberId` in `groupId`, or null when there is none to

@@ -528,6 +528,11 @@ function seasonView({ season, played, rows, graded, postseasonOpen, champions }:
   };
 }
 
+/** `title`'s champion in a graded season: the Regular Season Champion for `season`, the Postseason Champion for `postseason`. */
+export function championOf(result: SeasonResult, title: ChampionTitle): Champion | null {
+  return title === "season" ? result.champion : result.postseasonChampion;
+}
+
 /**
  * The season graded: the Leaderboard and every Week behind it, from one
  * `scoreSeason` pass over rows read in a fixed number of round trips. Only

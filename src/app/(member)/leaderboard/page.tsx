@@ -11,7 +11,7 @@ import { WeekLookBand } from "@/components/week-look";
 import { championCardDismissed } from "@/lib/champion/card";
 import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
-import { effectiveResult, seasonResult } from "@/lib/results/results";
+import { championOf, effectiveResult, seasonResult } from "@/lib/results/results";
 import { boardStillAlive } from "@/lib/results/still-alive";
 import { weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
 import { freshSlate } from "@/lib/week/week";
@@ -97,7 +97,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const rows = board === "postseason" ? season.postseason : season.leaderboard;
   const arrowsSince = movedSince(onBoard);
   // The board's own champion: the Regular Season Champion on the Season board, the Postseason Champion on the Postseason board.
-  const champion = board === "season" ? season.champion : board === "postseason" ? season.postseasonChampion : null;
+  const champion = board ? championOf(season, board) : null;
   // The Trophy marks that champion's row; co-champions share the card instead.
   const championId = champion?.members.length === 1 ? champion.members[0].id : null;
   // The champion's card, unless this member has hidden that title's with its ✕.

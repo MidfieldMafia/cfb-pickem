@@ -21,6 +21,9 @@ export const POSTSEASON_FINAL_WEEK = 18;
 /** Which board a Week counts on: `season` through Week 13, `postseason` after it. */
 export type Stretch = "season" | "postseason";
 
+/** Each board's last Week: the one whose settling crowns that board's champion. */
+export const FINAL_WEEK: Record<Stretch, number> = { season: REGULAR_SEASON_FINAL_WEEK, postseason: POSTSEASON_FINAL_WEEK };
+
 export function stretchOf(weekNumber: number): Stretch {
   return weekNumber <= REGULAR_SEASON_FINAL_WEEK ? "season" : "postseason";
 }

@@ -26,4 +26,4 @@
 export { scoreWeek, weekComplete } from "./score-week";
 export { scoreSeason } from "./score-season";
 export { postseasonChampions, regularSeasonChampions, type ChampionCandidate } from "./champion";
-export { POSTSEASON_FINAL_WEEK, REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "./stretch";
+export { FINAL_WEEK, POSTSEASON_FINAL_WEEK, REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "./stretch";
