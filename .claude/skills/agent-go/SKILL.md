@@ -99,9 +99,10 @@ from this section, and the tests in `src/lib/agent-go/route.test.ts` hold it to
 those three questions, three levels each and five rows. Retune the wording here
 after about ten `Built on:` lines (#463 decision 10); the thresholds below live
 in `src/lib/agent-go/route.ts`, so change them there and in this section's
-wording together.
+wording together. #549 retuned the wording from 24 builds and left the
+thresholds and the table as they were; its PR holds the graded rows.
 
-Question `risk` (noul): Does building this ticket touch grading or scoring, what members can see before the Deadline or Reveal, a database migration, sending messages or the limits on how many are sent, or production infrastructure and secrets outside the database (QStash schedules, webhooks, env vars, `CRON_SECRET`)? Asking members to turn reminders on is not sending messages (#486); rewriting production schedules is a yes (#547).
+Question `risk` (noul): Does building this ticket touch grading or scoring members' Picks, the feed Games are graded from, what members can see before the Deadline or Reveal, a database migration, sending messages (what a push says, who gets it and when, or the limits on how many are sent), or production infrastructure and secrets outside the database (QStash schedules, webhooks, env vars, `CRON_SECRET`)? Asking members to turn reminders on is not sending messages (#486); rewriting production schedules is a yes (#547); changing the words of a push is a yes (#599); changing how CFBD's games are read for a Week that gets graded is a yes (#631). A ticket that only writes a skill or doc about any of these is a no (#578, #579).
 
 Question `open` (score): How much does a coding agent building this ticket alone, from the ticket to an open PR with nobody to ask, have to decide for itself?
 
@@ -117,8 +118,11 @@ Question `reach` (score): How far across the app does the change reach?
    a doc.
 2. Server and client together: a new route handler, server action or table
    read, and the screen that uses it.
-3. Shared logic that several screens rely on: a change one screen makes reaches
-   the others.
+3. Shared logic that several screens rely on: a change to how it behaves
+   reaches every screen that calls it (the scoring engine, the results seam,
+   the CFBD client, the member layout). A new helper or component that
+   several screens show, or one rename across many files, is not shared logic,
+   so level 2 at most.
 
 | Level | `model` | `effort` |
 |---|---|---|

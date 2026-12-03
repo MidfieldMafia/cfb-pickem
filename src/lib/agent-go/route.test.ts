@@ -65,6 +65,13 @@ describe("readSkill", () => {
     expect(questions.reach.levels).toHaveLength(3);
     expect(questions.open.levels[0]).toMatch(/^Nothing left to decide/);
     expect(questions.reach.levels[2]).toMatch(/several screens/);
+    // #549's retune: a push's words are sending (#599), the feed Games are graded from
+    // is grading (#631), and a doc or skill about either is neither (#578, #579).
+    expect(questions.risk.instructions).toMatch(/what a push says.*#599/);
+    expect(questions.risk.instructions).toMatch(/feed.*graded.*#631/);
+    expect(questions.risk.instructions).toMatch(/skill or doc.*#578/);
+    // A helper or component that several screens use is not shared logic (#597, #627, #629).
+    expect(questions.reach.levels[2]).toMatch(/not shared logic/);
     for (const level of [...questions.open.levels, ...questions.reach.levels]) expect(level).not.toMatch(/\n/);
   });
 
@@ -179,6 +186,48 @@ describe("route", () => {
     for (const [pr, risky, open, reach, needed] of graded) {
       const r = route(answer({ risk: risky ? 0.9 : 0.1, open: at(open), reach: at(reach) }), TIERS);
       expect({ pr, level: r.level }).toEqual({ pr, level: needed });
+    }
+  });
+
+  test("replays #549's hindsight grading of the post-#548 builds: the hand-set answers give the Needed levels", () => {
+    // [PR, risk, open, reach, needed] from #549's table: every build routed by the three questions.
+    const graded: [number, boolean, 0 | 1 | 2, 0 | 1 | 2, number][] = [
+      [557, false, 1, 0, 2], [567, false, 0, 0, 1], [568, false, 1, 0, 2], [573, false, 1, 1, 3],
+      [574, false, 0, 0, 1], [577, false, 1, 1, 3], [578, false, 2, 0, 3], [579, false, 2, 0, 3],
+      [594, true, 1, 2, 4], [595, false, 1, 2, 4], [597, false, 1, 1, 3], [598, false, 1, 1, 3],
+      [599, true, 1, 0, 4], [600, true, 1, 2, 4], [624, false, 1, 1, 3], [625, true, 1, 2, 4],
+      [626, false, 1, 1, 3], [627, false, 1, 1, 3], [628, true, 1, 1, 4], [629, false, 1, 1, 3],
+      [630, false, 1, 1, 3], [631, true, 1, 2, 4], [632, false, 1, 1, 3], [633, false, 1, 1, 3],
+    ];
+    for (const [pr, risky, open, reach, needed] of graded) {
+      const r = route(answer({ risk: risky ? 0.9 : 0.1, open: at(open), reach: at(reach) }), TIERS);
+      expect({ pr, level: r.level }).toEqual({ pr, level: needed });
+    }
+  });
+
+  test("replays the post-#548 builds' logged answers: each routes to the level it was built on", () => {
+    // [PR, risk, open score, open confidence, reach score, reach confidence, level, reason], from each PR's Built on: line.
+    // #599 is why the down-shift keeps 0.6: its risk (0.47) missed a push change, base 1, and only
+    // its open confidence of 0.43 kept it off Sonnet medium.
+    const logged: [number, number, number, number, number, number, number, string][] = [
+      [557, 0.04, 1.58, 0.38, 0.01, 1, 4, "low-confidence"], [567, 0.07, 0.62, 0.4, 1.66, 0.49, 4, "base"],
+      [568, 0.17, 1.1, 0.64, 0.42, 0.37, 4, "low-confidence"], [573, 0.12, 1.24, 0.43, 1.53, 0.3, 4, "base"],
+      [574, 0.08, 0.4, 0.4, 0.1, 0.85, 4, "low-confidence"], [577, 0.51, 1.47, 0.24, 1.73, 0.58, 4, "base"],
+      [578, 0.75, 0.83, 0.38, 0.59, 0.11, 4, "risk"], [579, 0.82, 1.43, 0.15, 1.02, 0, 4, "risk"],
+      [594, 0.84, 0.92, 0.76, 1.99, 1, 4, "base"], [595, 0.09, 0.92, 0.82, 1.99, 0.98, 4, "base"],
+      [597, 0.05, 0.95, 0.74, 1.91, 0.86, 4, "base"], [598, 0.69, 0.9, 0.79, 0.07, 0.9, 2, "base"],
+      [599, 0.47, 0.39, 0.43, 0.18, 0.73, 4, "low-confidence"], [600, 0.86, 0.94, 0.78, 1.78, 0.67, 4, "base"],
+      [624, 0.08, 0.91, 0.82, 0.04, 0.92, 2, "base"], [625, 0.87, 0.89, 0.74, 1.8, 0.68, 4, "base"],
+      [626, 0.3, 1.21, 0, 1.16, 0, 4, "low-confidence"], [627, 0.07, 0.95, 0.8, 1.99, 0.98, 4, "base"],
+      [628, 0.88, 0.72, 0.52, 1.05, 0.91, 4, "risk"], [629, 0.04, 0.77, 0.61, 1.94, 0.9, 4, "base"],
+      [630, 0.18, 1.09, 0.76, 1.59, 0.38, 4, "base"], [631, 0.58, 1.03, 0.74, 1.97, 0.97, 4, "base"],
+      [632, 0.04, 1.02, 0.46, 1.29, 0, 4, "low-confidence"], [633, 0.38, 1.16, 0.62, 0.75, 0.55, 4, "low-confidence"],
+    ];
+    // Only the score and confidence count, so any spread that sums to 1 stands in for the logged one.
+    const scored = (score: number, confidence: number) => ({ probabilities: [0.2, 0.6, 0.2], score, confidence });
+    for (const [pr, risk, open, openConfidence, reach, reachConfidence, level, reason] of logged) {
+      const r = route(answer({ risk, open: scored(open, openConfidence), reach: scored(reach, reachConfidence) }), TIERS);
+      expect({ pr, level: r.level, reason: r.reason }).toEqual({ pr, level, reason });
     }
   });
 
