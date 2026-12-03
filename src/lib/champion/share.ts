@@ -4,11 +4,23 @@
  * points only. A group's name would tell anyone it reaches who the group is,
  * so it never goes in.
  */
+import type { ChampionTitle } from "@/lib/results/json";
+import { titleName } from "@/lib/results/summary";
 
-/** The champion's line: a co-champion's reads "a … co-champion". */
-export function shareText({ year, points, co }: { year: number; points: number; co: boolean }): string {
-  const title = co ? `a ${year} Saturday Slate Regular Season co-champion` : `the ${year} Saturday Slate Regular Season Champion`;
-  return `I'm ${title} with ${points} points.`;
+/** The champion's line, naming which title: a co-champion's reads "a … co-champion". */
+export function shareText({
+  year,
+  points,
+  co,
+  title,
+}: {
+  year: number;
+  points: number;
+  co: boolean;
+  title: ChampionTitle;
+}): string {
+  const name = `${year} Saturday Slate ${titleName(title)}`;
+  return `I'm ${co ? `a ${name} co-champion` : `the ${name} Champion`} with ${points} points.`;
 }
 
 /**

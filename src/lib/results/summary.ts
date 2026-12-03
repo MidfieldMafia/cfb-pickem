@@ -16,7 +16,7 @@
  */
 import { plural } from "@/lib/plural";
 import type { GameView } from "@/lib/slate/json";
-import type { LeaderboardRow, Reveal, RevealPick, ScoredMember, WeeklyScore, WeeklyWin } from "./json";
+import type { ChampionTitle, LeaderboardRow, Reveal, RevealPick, ScoredMember, WeeklyScore, WeeklyWin } from "./json";
 
 /** "8–1", with the en dash the type scale asks for. Wins and losses only; a Void is neither. */
 export function record(correct: number, incorrect: number): string {
@@ -255,13 +255,26 @@ export function seasonStatusLabel(latest: { week: { weekNumber: number }; comple
   return latest.complete ? `through Week ${latest.week.weekNumber}` : `Week ${latest.week.weekNumber} in progress`;
 }
 
-/** The Regular Season Champion's title over their name, plural for co-champions. */
-export function championLabel(champions: Pick<ScoredMember, "displayName">[]): string {
-  return champions.length > 1 ? "Regular Season Champions" : "Regular Season Champion";
+/** Each title's name, as GLOSSARY.md has it. */
+const TITLE_NAMES: Record<ChampionTitle, string> = { season: "Regular Season", postseason: "Postseason" };
+
+/** The title's name before "Champion" or "co-champion": "Regular Season" or "Postseason". */
+export function titleName(title: ChampionTitle): string {
+  return TITLE_NAMES[title];
+}
+
+/** The champion's title over their name, plural for co-champions. */
+export function championLabel(champions: Pick<ScoredMember, "displayName">[], title: ChampionTitle): string {
+  return `${titleName(title)} ${champions.length > 1 ? "Champions" : "Champion"}`;
 }
 
 /** "Dee is the Regular Season Champion", where a screen needs a sentence. Names members, never their roles. */
-export function championSentence(champions: Pick<ScoredMember, "displayName">[]): string {
+export function championSentence(champions: Pick<ScoredMember, "displayName">[], title: ChampionTitle): string {
   const verb = champions.length > 1 ? "are" : "is";
-  return `${listNames(champions)} ${verb} the ${championLabel(champions)}`;
+  return `${listNames(champions)} ${verb} the ${championLabel(champions, title)}`;
+}
+
+/** The board that crowned the title, where its card is: the Season board or the Postseason board. */
+export function championHref(title: ChampionTitle): string {
+  return `/leaderboard?week=${title}`;
 }

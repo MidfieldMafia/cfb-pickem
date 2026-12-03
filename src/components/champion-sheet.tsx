@@ -6,34 +6,35 @@ import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } fr
 import { Button, CopyButton } from "@saturday-slate/design-system";
 import { Pennant } from "@/components/pennant";
 import { shareText, shareWin } from "@/lib/champion/share";
-import type { ScoredMember } from "@/lib/results/json";
-import { championLabel, championSentence, listNames } from "@/lib/results/summary";
-
-/** Where See the Leaderboard and the shared link go: the Season board, where the champion card is. */
-const LEADERBOARD = "/leaderboard?week=season";
+import type { ChampionTitle, ScoredMember } from "@/lib/results/json";
+import { championHref, championLabel, championSentence, listNames } from "@/lib/results/summary";
 
 /** Web Share exists in this browser. Never on the server, where the sheet is closed anyway. */
 const canShare = () => typeof navigator.share === "function";
 const noSubscription = () => () => {};
 
 /**
- * The Regular Season Champion's celebration sheet (#592, design B of #587,
- * "the program page", larger): a bottom sheet the `(member)` layout mounts
- * once Week 13 is settled, for every member who has not seen it. Closing it
+ * A champion's celebration sheet (#592, design B of #587, "the program page",
+ * larger): a bottom sheet the `(member)` layout mounts once Week 13 is settled
+ * for the Regular Season Champion, and once Week 18 is for the Postseason
+ * Champion (#640), for every member who has not seen that title's. Closing it
  * any way — Close, the scrim, Escape, See the Leaderboard — fires `onSeen`
  * once, which records it for this group and season.
  *
  * Share your win is the champion's alone: everyone else's sheet just says who
- * won. Without Web Share, or when the share call fails for any reason other
+ * won. See the Leaderboard and the shared link go to the board that crowned
+ * them, where the card is. Without Web Share, or when the share call fails for any reason other
  * than the member dismissing the picker, it is a copy of the same text.
  */
 export function ChampionSheet({
+  title,
   year,
   champions,
   points,
   viewerIsChampion,
   onSeen,
 }: {
+  title: ChampionTitle;
   year: number;
   champions: ScoredMember[];
   points: number;
@@ -60,17 +61,18 @@ export function ChampionSheet({
     if (event.target === event.currentTarget) close();
   };
 
-  const text = shareText({ year, points, co: champions.length > 1 });
+  const leaderboard = championHref(title);
+  const text = shareText({ year, points, co: champions.length > 1, title });
   const share = async () => {
-    const url = new URL(LEADERBOARD, window.location.origin).href;
-    const outcome = await shareWin((data) => navigator.share(data), { title: championLabel(champions), text, url });
+    const url = new URL(leaderboard, window.location.origin).href;
+    const outcome = await shareWin((data) => navigator.share(data), { title: championLabel(champions, title), text, url });
     if (outcome === "failed") setShareFailed(true);
   };
 
   return (
     <dialog
       ref={dialog}
-      aria-label={championSentence(champions)}
+      aria-label={championSentence(champions, title)}
       onClose={markSeen}
       onClick={onScrim}
       className="mx-auto mt-auto mb-0 w-full max-w-md overflow-hidden rounded-t-[14px] border-t border-border bg-popover p-0 text-popover-foreground backdrop:bg-foreground/50"
@@ -80,7 +82,7 @@ export function ChampionSheet({
         <div className="mx-4 mt-4 flex flex-col items-center gap-1.5 border-y-[3px] border-double border-secondary px-4 py-5 text-center">
           <Trophy size={32} className="text-secondary" aria-hidden />
           <p className="text-xs leading-4 font-bold tracking-[0.08em] text-secondary uppercase">Saturday Slate · {year}</p>
-          <h2 className="font-display text-[32px] leading-9 font-black text-balance">{championLabel(champions)}</h2>
+          <h2 className="font-display text-[32px] leading-9 font-black text-balance">{championLabel(champions, title)}</h2>
           <div className="flex gap-2">
             {champions.map((m) => (
               <Pennant key={m.id} avatarId={m.avatarId} name={m.displayName} size={72} />
@@ -92,7 +94,7 @@ export function ChampionSheet({
         </div>
         <div className="flex flex-col gap-2 p-4 pt-6">
           <Button asChild size="lg" className="w-full">
-            <Link href={LEADERBOARD} onClick={close}>
+            <Link href={leaderboard} onClick={close}>
               See the Leaderboard
             </Link>
           </Button>

@@ -6,6 +6,7 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import type { ChampionTitle } from "@/lib/results/json";
 import { ChampionSheet } from "./champion-sheet";
 
 vi.mock("next/link", () => ({
@@ -35,8 +36,10 @@ afterEach(() => {
 const DEE = { id: 1, displayName: "Dee", avatarId: null };
 const SAM = { id: 2, displayName: "Sam", avatarId: null };
 
-function sheet({ mine = false, champions = [DEE], onSeen = vi.fn() } = {}) {
-  render(<ChampionSheet year={2026} champions={champions} points={128} viewerIsChampion={mine} onSeen={onSeen} />);
+function sheet({ mine = false, champions = [DEE], onSeen = vi.fn(), title = "season" as ChampionTitle } = {}) {
+  render(
+    <ChampionSheet title={title} year={2026} champions={champions} points={128} viewerIsChampion={mine} onSeen={onSeen} />,
+  );
   return { onSeen, dialog: screen.getByRole("dialog") };
 }
 
@@ -134,5 +137,24 @@ describe("closing it", () => {
     const { onSeen } = sheet();
     fireEvent.click(screen.getByRole("heading"));
     expect(onSeen).not.toHaveBeenCalled();
+  });
+});
+
+describe("the Postseason Champion's sheet", () => {
+  test("names the Postseason title, links to its board and shares it", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    withShare(share);
+    sheet({ mine: true, title: "postseason" });
+    expect(screen.getByRole("heading").textContent).toBe("Postseason Champion");
+    expect(screen.getByRole("link", { name: "See the Leaderboard" }).getAttribute("href")).toBe(
+      "/leaderboard?week=postseason",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share your win" }));
+    await waitFor(() => expect(share).toHaveBeenCalledOnce());
+    expect(share).toHaveBeenCalledWith({
+      title: "Postseason Champion",
+      text: "I'm the 2026 Saturday Slate Postseason Champion with 128 points.",
+      url: "http://localhost:3000/leaderboard?week=postseason",
+    });
   });
 });

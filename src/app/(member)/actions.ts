@@ -6,6 +6,7 @@ import { dismissedFromAction } from "@/lib/champion/card";
 import { seenFromAction } from "@/lib/champion/sheet";
 import { CURRENT_GROUP_COOKIE, currentGroupCookieOptions, groupChoice } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
+import type { ChampionTitle } from "@/lib/results/json";
 import { dismissFromAction } from "@/lib/tours/route";
 
 /**
@@ -39,12 +40,12 @@ export async function dismissTourAction(tourId: string): Promise<void> {
   await dismissFromAction({ db: db(), requireMember }, tourId);
 }
 
-/** The champion sheet's Close, scrim, Escape and See the Leaderboard. `seenFromAction` says what it checks. */
-export async function championSheetSeenAction(groupId: number): Promise<void> {
-  await seenFromAction({ db: db(), requireMember }, groupId);
+/** A champion sheet's Close, scrim, Escape and See the Leaderboard. `seenFromAction` says what it checks. */
+export async function championSheetSeenAction(groupId: number, title: ChampionTitle): Promise<void> {
+  await seenFromAction({ db: db(), requireMember }, groupId, title);
 }
 
-/** The Season board champion card's ✕. `dismissedFromAction` says what it checks. */
-export async function championCardDismissAction(groupId: number): Promise<void> {
-  await dismissedFromAction({ db: db(), requireMember }, groupId);
+/** A board's champion card's ✕. `dismissedFromAction` says what it checks. */
+export async function championCardDismissAction(groupId: number, title: ChampionTitle): Promise<void> {
+  await dismissedFromAction({ db: db(), requireMember }, groupId, title);
 }

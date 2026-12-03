@@ -3,6 +3,7 @@ import { finalResult, SCHEDULED, voidResult } from "@/test/game";
 import type { Reveal, RevealGame, RevealPick, ScoredMember, WeeklyScore, WeeklyWin } from "./json";
 import type { GameJson, GameView } from "@/lib/slate/json";
 import {
+  championHref,
   championLabel,
   championSentence,
   movement,
@@ -322,12 +323,24 @@ describe("how far the season has got", () => {
 
 describe("the Regular Season Champion, in words", () => {
   test("one champion is the Regular Season Champion", () => {
-    expect(championLabel([JONAH])).toBe("Regular Season Champion");
-    expect(championSentence([JONAH])).toBe("Jonah is the Regular Season Champion");
+    expect(championLabel([JONAH], "season")).toBe("Regular Season Champion");
+    expect(championSentence([JONAH], "season")).toBe("Jonah is the Regular Season Champion");
   });
 
   test("co-champions are named together, and the title goes plural", () => {
-    expect(championLabel([JONAH, ALEX])).toBe("Regular Season Champions");
-    expect(championSentence([JONAH, ALEX])).toBe("Jonah and Alex are the Regular Season Champions");
+    expect(championLabel([JONAH, ALEX], "season")).toBe("Regular Season Champions");
+    expect(championSentence([JONAH, ALEX], "season")).toBe("Jonah and Alex are the Regular Season Champions");
+  });
+});
+
+describe("the Postseason Champion, in words", () => {
+  test("is named for the Postseason, plural for co-champions", () => {
+    expect(championLabel([JONAH], "postseason")).toBe("Postseason Champion");
+    expect(championSentence([JONAH, ALEX], "postseason")).toBe("Jonah and Alex are the Postseason Champions");
+  });
+
+  test("each title links to the board that crowned it", () => {
+    expect(championHref("season")).toBe("/leaderboard?week=season");
+    expect(championHref("postseason")).toBe("/leaderboard?week=postseason");
   });
 });

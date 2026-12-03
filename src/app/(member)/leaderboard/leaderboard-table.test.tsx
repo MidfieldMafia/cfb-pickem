@@ -186,7 +186,7 @@ describe("the Trophy", () => {
     return screen
       .getAllByRole("row")
       .slice(1)
-      .filter((tr) => tr.textContent?.includes("Season champion"))
+      .filter((tr) => tr.textContent?.includes("Champion"))
       .map((tr) => Number(tr.getAttribute("data-member-id")));
   }
 

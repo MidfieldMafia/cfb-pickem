@@ -13,9 +13,15 @@ const DEE = { id: 1, displayName: "Dee", avatarId: null };
 
 describe("ChampionBanner", () => {
   test("names the champion and links to the season standings", () => {
-    render(<ChampionBanner champion={{ members: [DEE], points: 128, corrected: false }} />);
+    render(<ChampionBanner champion={{ title: "season", members: [DEE], points: 128, corrected: false }} />);
     const link = screen.getByRole("link", { name: "Dee is the Regular Season Champion. See the Leaderboard" });
     expect(link.getAttribute("href")).toBe("/leaderboard?week=season");
     expect(link.textContent).toContain("Dee");
+  });
+
+  test("names the Postseason Champion and links to the Postseason board", () => {
+    render(<ChampionBanner champion={{ title: "postseason", members: [DEE], points: 64, corrected: false }} />);
+    const link = screen.getByRole("link", { name: "Dee is the Postseason Champion. See the Leaderboard" });
+    expect(link.getAttribute("href")).toBe("/leaderboard?week=postseason");
   });
 });

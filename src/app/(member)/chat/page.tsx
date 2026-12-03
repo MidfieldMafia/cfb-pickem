@@ -8,7 +8,7 @@ import { chatThread, markRead, mentionPeople } from "@/lib/chat/chat";
 import { toChatStateJson } from "@/lib/chat/json";
 import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
-import { bannerPinned } from "@/lib/champion/banner";
+import { pinnedChampion } from "@/lib/champion/banner";
 import { seasonResult } from "@/lib/results/results";
 import { plural } from "@/lib/plural";
 import { toMemberJson } from "@/lib/slate/json";
@@ -32,13 +32,14 @@ export default async function Chat() {
   const group = choice.current;
   const now = new Date();
   // `people` is the Group's active Members now, the same count the header has always shown.
-  const [thread, people, { season, champion }] = await Promise.all([
+  const [thread, people, result] = await Promise.all([
     chatThread(db(), member, group.id),
     mentionPeople(db(), member, group.id),
     seasonResult(db(), group.id, now),
   ]);
-  // Read only when there is a champion to pin: Chat before Week 13 settles pays nothing for it.
-  const pinned = champion ? bannerPinned(champion, await publishedWeekNumbers(db(), season)) : false;
+  // Read only when the Regular Season Champion's banner may still be pinned: Chat before Week 13 settles, or once the Postseason Champion is crowned, pays nothing for it.
+  const published = result.champion && !result.postseasonChampion ? await publishedWeekNumbers(db(), result.season) : [];
+  const pinned = pinnedChampion(result, published);
   await markRead(db(), member.id, group.id, thread);
   const members = people.length;
 
@@ -52,10 +53,10 @@ export default async function Chat() {
         />
       </div>
       <WeekLookBand />
-      {/* From Week 13 settling until Championship Week's slate is published, the Regular Season Champion is pinned above the thread (#589, #611). */}
-      {champion && pinned ? (
+      {/* From Week 13 settling until Championship Week's slate is published, the Regular Season Champion is pinned above the thread (#589, #611); from Week 18 settling, the Postseason Champion (#640). */}
+      {pinned ? (
         <div className="shrink-0 px-4 pt-3">
-          <ChampionBanner champion={champion} />
+          <ChampionBanner champion={pinned} />
         </div>
       ) : null}
       {/* The thread and its composer: the Welcome Tour's `chat-screen` target. `min-h-0` keeps the thread scrolling inside its own box. */}

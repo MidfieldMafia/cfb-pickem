@@ -437,6 +437,56 @@ describe("the Regular Season Champion", () => {
   });
 });
 
+describe("the Postseason Champion", () => {
+  /** The fixture's Week as the national championship's Week, so the Postseason board crowns its champion. */
+  async function asWeek18(db: Db, weekId: number) {
+    await db.update(weeks).set({ weekNumber: 18 }).where(eq(weeks.id, weekId));
+  }
+
+  const crowned = (season: Awaited<ReturnType<typeof seasonForFamily>>) =>
+    season.postseasonChampion && {
+      title: season.postseasonChampion.title,
+      names: season.postseasonChampion.members.map((m) => m.displayName),
+      points: season.postseasonChampion.points,
+      corrected: season.postseasonChampion.corrected,
+    };
+
+  test("is nobody while a Week 18 game is still to play, and the Postseason leader once it is settled", async () => {
+    const { db, week, ingest } = await setup();
+    await asWeek18(db, week.id);
+    await ingest(feedWith({ [OKLAHOMA_AT_MICHIGAN]: [24, 27] }), SATURDAY_EVENING);
+    expect((await seasonForFamily(db, SATURDAY_EVENING)).postseasonChampion).toBeNull();
+
+    await ingest(feedWith(ALL_FINAL), SUNDAY);
+    const season = await seasonForFamily(db, SUNDAY);
+    expect(crowned(season)).toEqual({ title: "postseason", names: ["Grandma"], points: 30, corrected: false });
+    // A Postseason Week never crowns the Regular Season Champion.
+    expect(season.champion).toBeNull();
+  });
+
+  test("moves with a Result Override over the feed's final, and says it was corrected", async () => {
+    const { db, jonah, week, michigan, ingest } = await setup();
+    await asWeek18(db, week.id);
+    await ingest(feedWith(ALL_FINAL), SUNDAY);
+
+    await overrideResult(db, jonah, michigan.id, { homeScore: 24, awayScore: 30, note: "Teams the wrong way round" }, SUNDAY);
+    expect(crowned(await seasonForFamily(db, SUNDAY))).toEqual({
+      title: "postseason",
+      names: ["Jonah"],
+      points: 20,
+      corrected: true,
+    });
+  });
+
+  test("passes over a leader who has left for the top member still in the group", async () => {
+    const { db, grandma, week, ingest } = await setup();
+    await asWeek18(db, week.id);
+    await ingest(feedWith(ALL_FINAL), SUNDAY);
+    await db.update(members).set({ active: false }).where(eq(members.id, grandma.id));
+    expect(crowned(await seasonForFamily(db, SUNDAY))).toMatchObject({ names: ["Jonah"], points: 10 });
+  });
+});
+
 describe("the Postseason board", () => {
   const points = (rows: { member: { displayName: string }; rank: number; totalPoints: number }[]) =>
     rows.map((r) => [r.member.displayName, r.rank, r.totalPoints]);

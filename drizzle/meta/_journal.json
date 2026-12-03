@@ -162,6 +162,13 @@
       "when": 1796085249941,
       "tag": "0022_champion-card-dismissals",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796265855014,
+      "tag": "0023_champion-titles",
+      "breakpoints": true
     }
   ]
 }

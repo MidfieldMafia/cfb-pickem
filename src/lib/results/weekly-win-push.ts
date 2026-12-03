@@ -80,7 +80,7 @@ export function weeklyWinBody(
     return `${champion.displayName} won Week ${weekNumber} and the Regular Season title.`;
   }
   const week = won ? `You won Week ${weekNumber} with ${points}.` : othersWon(win, weekNumber, Boolean(champion));
-  return champion ? `${week} ${championSentence([champion])}.` : week;
+  return champion ? `${week} ${championSentence([champion], "season")}.` : week;
 }
 
 /** The Week's line for a member who did not win it. Week 13's names the Week on points, beside the title. */
