@@ -1,6 +1,20 @@
 {
-  "generatedAt": "2026-11-26T13:14:25.313Z",
+  "generatedAt": "2026-12-03T13:14:03.814Z",
   "entries": [
+    {
+      "from": "2026-11-29",
+      "to": "2026-12-05",
+      "items": [
+        "From Championship Week, the Leaderboard opens on a new Postseason board, where everyone starts from zero. The Season board stays as it stood after Week 13.",
+        "On the Postseason board, \"Still alive\" marks who can still finish first before the national championship's Week kicks off. The Season board no longer shows it.",
+        "The Regular Season Champion's row on the Season board wears a Trophy, and the champion card has a ✕ that hides it for good, on every device.",
+        "Championship Week has its own Week Look: a rust CHAMPIONSHIP WEEK band under the header of every screen.",
+        "During Championship Week, each conference championship game on Picks and in its game sheet is billed by its title, like SEC Championship.",
+        "The Regular Season Champion banner leaves the top of Chat once Championship Week's Slate is published.",
+        "North Dakota State and Sacramento State, new to FBS this season, now show their logos and colours, and either can be your Pennant."
+      ],
+      "through": "2026-12-03T13:13:30Z"
+    },
     {
       "from": "2026-11-22",
       "to": "2026-11-28",

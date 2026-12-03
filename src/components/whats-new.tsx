@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, Bell, Megaphone, Timer, Trophy, X, type LucideIcon } from "lucide-react";
+import { EyeOff, Flag, Megaphone, Trophy, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { Button, MENU_ROW, SECTION_LABEL } from "@saturday-slate/design-system";
 import { hasSeen, markSeen, WHATS_NEW_OPEN } from "@/lib/whats-new";
@@ -12,28 +12,23 @@ import { hasSeen, markSeen, WHATS_NEW_OPEN } from "@/lib/whats-new";
  * of the CHANGELOG's What's new rather than a copy of it.
  */
 const ENTRY: { id: string; label: string; items: { icon: LucideIcon; title: string; body: string }[] } = {
-  id: "2026-11-01",
-  label: "What's new · Nov 1–7",
+  id: "2026-11-29",
+  label: "What's new · Nov 29–Dec 5",
   items: [
     {
-      icon: Bell,
-      title: "Notifications in Settings",
-      body: "Settings has one switch for pushes on this phone, and a row for each kind of push. Remind me before picks lock now starts on.",
-    },
-    {
-      icon: AtSign,
-      title: "Mentions in Chat",
-      body: "Type @ in Chat to mention someone, or @everyone. You get a push when you're mentioned, or for every message if you choose All in Settings.",
-    },
-    {
-      icon: Timer,
-      title: "Close games",
-      body: "A push when a game on the Slate is one score apart in its last two minutes. Tap it to open that game on the Live Board.",
-    },
-    {
       icon: Trophy,
-      title: "Who won the Week",
-      body: "Once your Group's Week is settled, a push tells you who took the Weekly Win.",
+      title: "The Postseason board",
+      body: "From Championship Week, the Leaderboard opens on the Postseason board, where everyone starts from zero. The Season board stays as it stood after Week 13.",
+    },
+    {
+      icon: Flag,
+      title: "Championship Week",
+      body: "Week 14 wears a rust CHAMPIONSHIP WEEK band, and each conference championship game on Picks is billed by its title.",
+    },
+    {
+      icon: EyeOff,
+      title: "Hide the champion card",
+      body: "Tap the ✕ on the Regular Season Champion card on the Leaderboard to hide it for good, on every device.",
     },
   ],
 };
