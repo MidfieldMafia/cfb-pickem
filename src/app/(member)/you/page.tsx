@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Book, MessageSquare } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { AppHeader, CopyButton, SECTION_LABEL, Badge, Button, Card, LINK } from "@saturday-slate/design-system";
 import { MemberMenu } from "@/components/member-menu";
 import { WeekLookBand } from "@/components/week-look";
@@ -9,9 +9,8 @@ import { Pennant } from "@/components/pennant";
 
 import { db } from "@/db";
 import { appUrl } from "@/lib/app-url";
-import { currentHistoryHref, currentManageHref, groupChoice, CURRENT_GROUP_COOKIE } from "@/lib/groups/current";
+import { currentManageHref, groupChoice, CURRENT_GROUP_COOKIE } from "@/lib/groups/current";
 import { anotherOrganizer } from "@/lib/groups/manage";
-import { historyHref } from "@/lib/history/group";
 import { managePath } from "@/lib/groups/manage-state";
 import { memberGroups } from "@/lib/groups/memberships";
 import { requireMember } from "@/lib/members/current";
@@ -21,8 +20,8 @@ import { LeaveForm } from "./leave-form";
 
 /**
  * The member's own place in the app, opened by the name chip: their name and
- * pennant, their personal link, their groups — switch to one, open its
- * History & Records (#620), leave one — Start a group, and Send feedback.
+ * pennant, their personal link, their groups — switch to one, leave one —
+ * Start a group, and Send feedback.
  *
  * Leave is drawn only where `leaveGroup` would allow it (the last organizer
  * stays), but that is a convenience: the library refuses it either way.
@@ -45,16 +44,7 @@ export default async function You() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 pb-8">
-      <AppHeader
-        title="You"
-        right={
-          <MemberMenu
-            member={member}
-            manage={await currentManageHref()}
-            history={await currentHistoryHref()}
-          />
-        }
-      />
+      <AppHeader title="You" right={<MemberMenu member={member} manage={await currentManageHref()} />} />
       <WeekLookBand className="-mt-4" />
 
       <Card asChild className="mx-4 gap-3">
@@ -108,13 +98,6 @@ export default async function You() {
                         </form>
                       )}
                     </div>
-                    <Link
-                      href={historyHref("/history", entry.group.id)}
-                      className="tap inline-flex max-w-full items-center gap-1.5 text-sm font-semibold text-primary no-underline"
-                    >
-                      <Book size={16} className="shrink-0 text-secondary" aria-hidden />
-                      <span className="min-w-0 truncate">{entry.group.name} History &amp; Records</span>
-                    </Link>
                     {entry.role === "organizer" ? (
                       <Link
                         href={managePath(entry.group.id)}

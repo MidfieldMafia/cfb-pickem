@@ -7,7 +7,7 @@ import { Pennant } from "@/components/pennant";
 import { WeekLookBand } from "@/components/week-look";
 
 import { appUrl } from "@/lib/app-url";
-import { currentHistoryHref, currentManageHref } from "@/lib/groups/current";
+import { currentManageHref } from "@/lib/groups/current";
 import { joinLinkFor } from "@/lib/groups/join";
 import { MAX_GROUP_NAME } from "@/lib/groups/limits";
 import { manageGroup, manageView, NotOrganizer, type ManagedMember } from "@/lib/groups/manage";
@@ -58,7 +58,7 @@ export default async function Manage({ params }: { params: Promise<{ groupId: st
       <AppHeader
         title="Manage"
         sub={`${view.group.name} · ${plural(view.members.length, "member")}`}
-        right={<MemberMenu member={member} manage={await currentManageHref()} history={await currentHistoryHref()} />}
+        right={<MemberMenu member={member} manage={await currentManageHref()} />}
       />
       <WeekLookBand className="-mt-4" />
 

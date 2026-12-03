@@ -9,7 +9,7 @@ import { RevealList } from "@/components/reveal";
 import { WeekLookBand } from "@/components/week-look";
 import { cfbd } from "@/lib/cfbd";
 import { closeGamesAfter } from "@/lib/push/close-game-after";
-import { currentGroupChoice, currentHistoryHref, currentManageHref } from "@/lib/groups/current";
+import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { pickBreakdown, tiebreakerGuesses, weeklyWinSentence } from "@/lib/results/summary";
 import { weekParam } from "@/lib/slate/slate";
@@ -35,14 +35,7 @@ export default async function WeekReveal({ searchParams }: { searchParams: Promi
   if (choice === null) return <NoGroup member={member} />;
   const params = await searchParams;
   const review = await weekInReview(db(), choice.current.id, weekParam(params.week), new Date(), { cfbd, closeGames: closeGamesAfter });
-  const menu = (
-    <MemberMenu
-      member={member}
-      group={<GroupSwitcher choice={choice} />}
-      manage={await currentManageHref()}
-      history={await currentHistoryHref()}
-    />
-  );
+  const menu = <MemberMenu member={member} group={<GroupSwitcher choice={choice} />} manage={await currentManageHref()} />;
 
   if (!review) {
     return (

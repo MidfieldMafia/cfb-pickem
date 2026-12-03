@@ -1,7 +1,7 @@
 import type { Member } from "@/db/schema";
 import { GroupSwitcher } from "@/components/group-switcher";
 import { MemberMenu } from "@/components/member-menu";
-import { currentGroupChoice, currentHistoryHref, currentManageHref } from "@/lib/groups/current";
+import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 
 /**
  * The pennant menu on the Picks screens (#514), the same one Leaderboard
@@ -17,7 +17,6 @@ export async function PicksMenu({ member }: { member: Member }) {
       member={member}
       group={choice ? <GroupSwitcher choice={choice} /> : undefined}
       manage={await currentManageHref()}
-      history={await currentHistoryHref()}
     />
   );
 }

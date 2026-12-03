@@ -5,12 +5,12 @@ const POSTHOG_HOST = "https://us.i.posthog.com";
 const POSTHOG_ASSETS = "https://us-assets.i.posthog.com";
 
 const nextConfig: NextConfig = {
-  // A Week's results became its Reveal (#244). A redirect passes the query
-  // through, so `/history/results?week=6` lands on `/leaderboard/reveal?week=6`.
-  // `/history` itself went to the Leaderboard after #242 merged History into
-  // it; it is History & Records now (#618).
+  // History merged into the Leaderboard (#242), and a Week's results became its
+  // Reveal (#244). A redirect passes the query through, so
+  // `/history/results?week=6` lands on `/leaderboard/reveal?week=6`.
   async redirects() {
     return [
+      { source: "/history", destination: "/leaderboard", permanent: false },
       { source: "/history/results", destination: "/leaderboard/reveal", permanent: false },
     ];
   },
