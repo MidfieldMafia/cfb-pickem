@@ -20,6 +20,7 @@ import {
 } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { groupBoard, type BoardMember } from "@/lib/groups/memberships";
+import type { SlateGame } from "@/lib/history/seasons";
 import type { Commissioner } from "@/lib/members/authority";
 import { seasonEntries, weekEntries } from "@/lib/picks/picks";
 import { plural } from "@/lib/plural";
@@ -471,7 +472,8 @@ async function seasonGrader(db: Db, groupId: number, now: Date, inSeason?: Seaso
     );
 
   const candidates: ChampionCandidate[] = rows.map((m, i) => ({ ...engineMembers[i], active: m.active }));
-  return { season, played, rows, postseasonOpen, candidates, grade };
+  const slateGames = weekGames.flatMap(({ games: slate }) => slate);
+  return { season, played, rows, postseasonOpen, candidates, grade, slateGames };
 }
 
 async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPass> {
@@ -496,6 +498,8 @@ export interface GroupSeasonGrading {
   candidates: ChampionCandidate[];
   /** Each graded member by the engine's id. */
   named: Map<string, ScoredMember>;
+  /** Each graded Game by the engine's id, with its team names and pregame win probability. */
+  games: Map<string, SlateGame>;
 }
 
 /**
@@ -504,8 +508,14 @@ export interface GroupSeasonGrading {
  * itself. One pass on the effective results, the Leaderboard's.
  */
 export async function groupSeasonGrading(db: Db, groupId: number, season: Season, now: Date = new Date()): Promise<GroupSeasonGrading> {
-  const { rows, candidates, grade } = await seasonGrader(db, groupId, now, season);
-  return { year: season.year, graded: grade((game) => game), candidates, named: memberIndex(rows) };
+  const { rows, candidates, grade, slateGames } = await seasonGrader(db, groupId, now, season);
+  const games = new Map(
+    slateGames.map((g): [string, SlateGame] => [
+      String(g.id),
+      { homeTeam: String(g.homeTeamId), home: g.homeTeam, away: g.awayTeam, homeWp: g.detail?.homeWp ?? null },
+    ]),
+  );
+  return { year: season.year, graded: grade((game) => game), candidates, named: memberIndex(rows), games };
 }
 
 /** The Leaderboard and the played Weeks, as the read models screens take. */

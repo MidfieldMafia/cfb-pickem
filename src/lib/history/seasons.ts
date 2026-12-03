@@ -17,6 +17,18 @@ export interface GroupSeason<M> {
   candidates: readonly ChampionCandidate[];
   /** Each graded member's id to what the screen shows for them. */
   named: ReadonlyMap<string, M>;
+  /** Each graded Game by the engine's id: its teams and pregame odds, for the Records that read them (#636). */
+  games: ReadonlyMap<string, SlateGame>;
+}
+
+/** A Game's teams by name and its pregame win probability, which the engine's grading does not carry. */
+export interface SlateGame {
+  /** The home team's engine id, the `team` a Pick on it carries. */
+  homeTeam: string;
+  home: string;
+  away: string;
+  /** The home team's pregame win probability, 0 to 1, frozen at kickoff; null when the feed had none. */
+  homeWp: number | null;
 }
 
 /** A half's champion, or co-champions, and their points on that half's board. */

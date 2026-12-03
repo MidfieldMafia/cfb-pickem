@@ -15,7 +15,8 @@ import { HistoryHeader } from "../history-header";
  * Records (#619, the canvas's board "Records"): each record a row, its best
  * Week beside its best regular season, all-time across the group's app
  * seasons. The group is chosen and refused as on History & Records, and back
- * keeps it. Graded on every read, like the Leaderboard.
+ * keeps it. Graded on every read, like the Leaderboard. A record whose name
+ * does not explain itself carries one muted line under it (#636).
  */
 export default async function Records({ searchParams }: { searchParams: Promise<{ group?: string | string[] }> }) {
   const member = await requireMember();
@@ -39,10 +40,13 @@ export default async function Records({ searchParams }: { searchParams: Promise<
         <ul className="overflow-hidden rounded-[14px] border border-border bg-card">
           {rows.map((row) => (
             <li key={row.name} className="grid gap-1.5 border-t border-border px-3 py-2.5 first:border-t-0">
-              <h3 className="text-[11px] leading-[14px] font-bold tracking-[0.08em] text-secondary uppercase">{row.name}</h3>
+              <div className="grid gap-0.5">
+                <h3 className="text-[11px] leading-[14px] font-bold tracking-[0.08em] text-secondary uppercase">{row.name}</h3>
+                {row.note ? <p className="text-xs leading-4 text-muted-foreground">{row.note}</p> : null}
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <Column label="Week" mark={row.week} none={row.hasWeek ? "No holder yet" : "No Week record"} />
-                <Column label="Season" mark={row.season} none="No holder yet" />
+                <Column label="Season" mark={row.season} none={row.hasSeason ? "No holder yet" : "No Season record"} />
               </div>
             </li>
           ))}

@@ -44,12 +44,14 @@ function aWeek(
   });
 }
 
-function season(year: number, weeks: Week[], left: Id[] = []): GroupSeason<string> {
+/** `homeWp` gives a Game the home team's pregame win probability; a Game left out has none. */
+function season(year: number, weeks: Week[], left: Id[] = [], homeWp: Record<string, number | null> = {}): GroupSeason<string> {
   return {
     year,
     graded: scoreSeason(rules2026, weeks, members),
     candidates: members.map((m) => ({ ...m, active: !left.includes(m.id as Id) })),
     named: names,
+    games: new Map(Object.entries(homeWp).map(([id, wp]) => [id, { homeTeam: "Home", home: "Homeville", away: "Awayton", homeWp: wp }])),
   };
 }
 
@@ -62,15 +64,18 @@ const show = (mark: Mark<string> | null) =>
   mark && { value: mark.value, unit: mark.unit, holders: mark.holders.map((h) => (h.left ? `${h.member} (left)` : h.member)), when: mark.when };
 
 describe("records", () => {
-  it("names the five records in order, Weekly Wins, Lock record and Win % with no Week version", () => {
+  it("names the seven records in order, Weekly Wins, Lock record and Win % with no Week version, Biggest call with no Season", () => {
     const rows = records([season(2026, [aWeek(1, ["dee"])])]);
-    expect(rows.map((r) => [r.name, r.hasWeek])).toEqual([
-      ["Weekly Score", true],
-      ["Tiebreaker Guess", true],
-      ["Weekly Wins", false],
-      ["Lock record", false],
-      ["Win %", false],
+    expect(rows.map((r) => [r.name, r.hasWeek, r.hasSeason])).toEqual([
+      ["Weekly Score", true, true],
+      ["Tiebreaker Guess", true, true],
+      ["Weekly Wins", false, true],
+      ["Lock record", false, true],
+      ["Win %", false, true],
+      ["Against the Group", true, true],
+      ["Biggest call", true, false],
     ]);
+    expect(rows.filter((r) => r.note !== null).map((r) => r.name)).toEqual(["Against the Group", "Biggest call"]);
   });
 
   it("holds the highest Weekly Score and the most points in one regular season", () => {
@@ -109,7 +114,7 @@ describe("records", () => {
   });
 
   it("shows a dash in every column before a Week is settled", () => {
-    expect(records([season(2026, [])]).map((r) => [r.week, r.season])).toEqual(Array(5).fill([null, null]));
+    expect(records([season(2026, [])]).map((r) => [r.week, r.season])).toEqual(Array(7).fill([null, null]));
   });
 
   it("holds the smallest Tiebreaker Guess miss, a Week without a Guess never counting as one", () => {
@@ -171,6 +176,56 @@ describe("records", () => {
   it("counts no Lock dropped by a Void", () => {
     const t = table([season(2026, [aWeek(1, ["dee"], { lock: ["dee", "sam"], game: { void: true } })])]);
     expect(t["Lock record"][1]).toBeNull();
+  });
+
+  describe("Against the Group", () => {
+    it("counts correct Picks fewer than half the group took, the best Week and the season's total", () => {
+      // Dee alone is right in Weeks 1 and 3 (1 of 3 on each Game); in Week 2 Dee and Sam are, 2 of 3.
+      const t = table([season(2026, [aWeek(1, ["dee"]), aWeek(2, ["dee", "sam"]), aWeek(3, ["dee"])])]);
+      expect(show(t["Against the Group"][0])).toEqual({ value: "2", unit: "wins", holders: ["Dee"], when: "Weeks 1 and 3, 2026" });
+      expect(show(t["Against the Group"][1])).toEqual({ value: "4", unit: "wins", holders: ["Dee"], when: "Regular season, 2026" });
+    });
+
+    it("never counts a 50/50 split", () => {
+      const t = table([season(2026, [aWeek(1, ["dee"], { played: ["dee", "sam"] })])]);
+      expect([t["Against the Group"][0], t["Against the Group"][1]]).toEqual([null, null]);
+    });
+
+    it("counts nothing on a Void Game", () => {
+      const t = table([season(2026, [aWeek(1, ["dee"], { game: { void: true } })])]);
+      expect(show(t["Against the Group"][0])).toEqual({ value: "1", unit: "win", holders: ["Dee"], when: "Week 1, 2026" });
+    });
+  });
+
+  describe("Biggest call", () => {
+    it("holds the correct Pick with the lowest pregame chance, everyone who made it together", () => {
+      const t = table([
+        season(2026, [aWeek(1, ["dee"]), aWeek(2, ["sam", "kim"])], [], { w1a: 0.3, w1b: null, w2a: 0.2, w2b: 0.9 }),
+      ]);
+      expect(show(t["Biggest call"][0])).toEqual({
+        value: "20",
+        unit: "% to win",
+        holders: ["Sam", "Kim"],
+        when: "Week 2, 2026 · Homeville over Awayton",
+      });
+      expect(t["Biggest call"][1]).toBeNull();
+    });
+
+    it("reads an away team's chance as the rest of the home team's", () => {
+      // The away team wins the first Game, which everyone picked; the home team was 75% to win it.
+      const t = table([season(2026, [aWeek(1, [], { game: { homeScore: 10 } })], [], { w1a: 0.75, w1b: 0.5 })]);
+      expect(show(t["Biggest call"][0])).toEqual({
+        value: "25",
+        unit: "% to win",
+        holders: ["Dee", "Sam", "Kim"],
+        when: "Week 1, 2026 · Awayton over Homeville",
+      });
+    });
+
+    it("skips a Game without a win probability", () => {
+      const t = table([season(2026, [aWeek(1, ["dee"])], [], { w1a: null })]);
+      expect(t["Biggest call"][0]).toBeNull();
+    });
   });
 
   it("names the best Week for the History page's Records button", () => {

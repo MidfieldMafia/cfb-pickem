@@ -31,6 +31,7 @@ function season(year: number, weeks: Week[], left: string[] = []): GroupSeason<s
     graded: scoreSeason(rules2026, weeks, members),
     candidates: members.map((m) => ({ ...m, active: !left.includes(m.id) })),
     named: names,
+    games: new Map(),
   };
 }
 

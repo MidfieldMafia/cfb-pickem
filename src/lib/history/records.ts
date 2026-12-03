@@ -12,12 +12,16 @@
  *   Win %) count only a member who played at least 70% of that season's
  *   settled regular-season Weeks (`qualifies`); totals need no minimum.
  * - **Ties** hold the record together, and a member who left keeps theirs.
+ * - **Against the Group** (#636) counts correct Picks that fewer than half of
+ *   this group's Picks on that Game shared, the member's own included.
+ * - **Biggest call** (#636) is the one correct Pick whose team had the lowest
+ *   pregame win probability; a Game the feed gave none is skipped.
  */
 import { andJoin, listNames, record, tiebreakerMissLabel } from "@/lib/results/summary";
 import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
 import { standings } from "@/lib/scoring/score-season";
-import type { LeaderboardRow, MemberId, WeekResult, WeeklyScore } from "@/lib/scoring/types";
-import type { GroupSeason } from "./seasons";
+import type { LeaderboardRow, MemberId, PickResult, WeekResult, WeeklyScore } from "@/lib/scoring/types";
+import type { GroupSeason, SlateGame } from "./seasons";
 
 /** One member holding a record, and whether they have since left the group. */
 export interface Holder<M> {
@@ -39,9 +43,13 @@ export interface Mark<M> {
 
 /** One row of the Records page. */
 export interface RecordRow<M> {
-  name: "Weekly Score" | "Tiebreaker Guess" | "Weekly Wins" | "Lock record" | "Win %";
+  name: "Weekly Score" | "Tiebreaker Guess" | "Weekly Wins" | "Lock record" | "Win %" | "Against the Group" | "Biggest call";
+  /** One line under the name for a record whose name does not explain itself, or null. */
+  note: string | null;
   /** False for a record kept only over a Season, whose Week column is a dash. */
   hasWeek: boolean;
+  /** False for a record that is one moment, whose Season column is a dash. */
+  hasSeason: boolean;
   /** The best Week, or null when there is none: no Week version, or no holder yet. */
   week: Mark<M> | null;
   /** The best regular season, or null while nobody qualifies. */
@@ -127,6 +135,64 @@ function seasonsWhen(entries: Entry<unknown>[]): string {
   return `Regular season${years.length === 1 ? "" : "s"}, ${andJoin(years.map(String))}`;
 }
 
+/**
+ * Each played member's Against the Group wins in one Week: correct Picks whose
+ * team fewer than half of the Week's Picks on that Game took, theirs included,
+ * so 12 of 25 counts and a 50/50 split does not.
+ */
+function againstTheGroup(week: WeekResult): Map<MemberId, number> {
+  const played = week.scores.filter((s) => s.played);
+  const onGame = new Map<string, number>();
+  const onTeam = new Map<string, number>();
+  const teamKey = (gameId: string, team: string) => `${gameId}\u0000${team}`;
+  for (const { picks } of played) {
+    for (const { gameId, team } of picks) {
+      if (team === null) continue;
+      onGame.set(gameId, (onGame.get(gameId) ?? 0) + 1);
+      onTeam.set(teamKey(gameId, team), (onTeam.get(teamKey(gameId, team)) ?? 0) + 1);
+    }
+  }
+  return new Map(
+    played.map((s) => [
+      s.memberId,
+      s.picks.filter((p) => p.outcome === "correct" && 2 * onTeam.get(teamKey(p.gameId, p.team!))! < onGame.get(p.gameId)!).length,
+    ]),
+  );
+}
+
+/** A correct Pick and the pregame chance its team had, with the Game's teams to name it by. */
+interface Call {
+  gameId: string;
+  chance: number;
+  winner: string;
+  loser: string;
+}
+
+/** The Call a Pick made, or null when it was not correct or its Game had no win probability. */
+function callOf(games: ReadonlyMap<string, SlateGame>, pick: PickResult): Call | null {
+  const game = games.get(pick.gameId);
+  if (pick.outcome !== "correct" || !game || game.homeWp === null) return null;
+  const home = pick.team === game.homeTeam;
+  return {
+    gameId: pick.gameId,
+    chance: home ? game.homeWp : 1 - game.homeWp,
+    winner: home ? game.home : game.away,
+    loser: home ? game.away : game.home,
+  };
+}
+
+/** "12", or "<1" for a chance that rounds to nothing. */
+function percent(chance: number): string {
+  const whole = Math.round(chance * 100);
+  return whole < 1 ? "<1" : String(whole);
+}
+
+/** "Week 7, 2026 · Iowa over Penn State", each Game once when holders share it. */
+function callsWhen(entries: Entry<Call>[]): string {
+  const games = new Map(entries.map((e) => [`${e.year} ${e.value.gameId}`, e]));
+  return andJoin([...games.values()].map((e) => `Week ${e.week}, ${e.year} · ${e.value.winner} over ${e.value.loser}`));
+}
+
 export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
   const oldestFirst = [...seasons].sort((a, b) => a.year - b.year);
   const settled = oldestFirst.map(settledRegularSeason);
@@ -197,16 +263,52 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
   const bestPicks = best(picks, byRate);
   const pickRecords = [...new Set(bestPicks.map((e) => record(e.value.correct, e.value.incorrect)))];
 
+  const againstWeeks: Entry<number>[] = settled.flatMap(({ source, weeks }) =>
+    weeks.flatMap((w) => [...againstTheGroup(w)].map(([memberId, value]) => ({ memberId, year: source.year, week: w.weekNumber, value }))),
+  );
+  const mostAgainstInAWeek = best(
+    againstWeeks.filter((e) => e.value > 0),
+    (a, b) => b - a,
+  );
+  const mostAgainstInASeason = best(
+    seasonRows
+      .map((e) => ({
+        memberId: e.memberId,
+        year: e.year,
+        value: againstWeeks.filter((w) => w.year === e.year && w.memberId === e.memberId).reduce((sum, w) => sum + w.value, 0),
+      }))
+      .filter((e) => e.value > 0),
+    (a, b) => b - a,
+  );
+
+  const calls: Entry<Call>[] = settled.flatMap(({ source, weeks }) =>
+    weeks.flatMap((w) =>
+      w.scores
+        .filter((s) => s.played)
+        .flatMap((s) =>
+          s.picks.flatMap((p) => {
+            const call = callOf(source.games, p);
+            return call ? [{ memberId: s.memberId, year: source.year, week: w.weekNumber, value: call }] : [];
+          }),
+        ),
+    ),
+  );
+  const biggestCall = best(calls, (a, b) => a.chance - b.chance);
+
   return [
     {
       name: "Weekly Score",
+      note: null,
       hasWeek: true,
+      hasSeason: true,
       week: mark(topScore, (s) => String(s.points), (s) => unit(s.points, "point"), weeksWhen(topScore)),
       season: mark(topPoints, (r) => String(r.totalPoints), (r) => unit(r.totalPoints, "point"), seasonsWhen(topPoints)),
     },
     {
       name: "Tiebreaker Guess",
+      note: null,
       hasWeek: true,
+      hasSeason: true,
       week: mark(closest, (s) => String(s.tiebreakerError), () => "off", weeksWhen(closest)),
       season: mark(
         closestAverage,
@@ -217,19 +319,25 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
     },
     {
       name: "Weekly Wins",
+      note: null,
       hasWeek: false,
+      hasSeason: true,
       week: null,
       season: mark(mostWins, (r) => String(r.weeklyWins), (r) => unit(r.weeklyWins, "win"), seasonsWhen(mostWins)),
     },
     {
       name: "Lock record",
+      note: null,
       hasWeek: false,
+      hasSeason: true,
       week: null,
       season: mark(bestLocks, (l) => record(l.correct, l.incorrect), () => "", seasonsWhen(bestLocks)),
     },
     {
       name: "Win %",
+      note: null,
       hasWeek: false,
+      hasSeason: true,
       week: null,
       season: mark(
         bestPicks,
@@ -238,6 +346,22 @@ export function records<M>(seasons: readonly GroupSeason<M>[]): RecordRow<M>[] {
         // The record behind the rate, when every holder shares it.
         seasonsWhen(bestPicks) + (pickRecords.length === 1 ? ` · ${pickRecords[0]}` : ""),
       ),
+    },
+    {
+      name: "Against the Group",
+      note: "Correct Picks fewer than half the group made",
+      hasWeek: true,
+      hasSeason: true,
+      week: mark(mostAgainstInAWeek, String, (n) => unit(n, "win"), weeksWhen(mostAgainstInAWeek)),
+      season: mark(mostAgainstInASeason, String, (n) => unit(n, "win"), seasonsWhen(mostAgainstInASeason)),
+    },
+    {
+      name: "Biggest call",
+      note: "The longest odds on a correct Pick",
+      hasWeek: true,
+      hasSeason: false,
+      week: mark(biggestCall, (c) => percent(c.chance), () => "% to win", callsWhen(biggestCall)),
+      season: null,
     },
   ];
 }
