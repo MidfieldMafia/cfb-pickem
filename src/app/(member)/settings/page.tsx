@@ -2,7 +2,7 @@ import { AppHeader } from "@saturday-slate/design-system";
 import { db } from "@/db";
 import { MemberMenu } from "@/components/member-menu";
 import { WeekLookBand } from "@/components/week-look";
-import { currentHistoryHref, currentManageHref } from "@/lib/groups/current";
+import { currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { isCommissioner } from "@/lib/members/members";
 import { pushConfigFromEnv } from "@/lib/push/sender";
@@ -20,16 +20,7 @@ export default async function Settings() {
   const settings = notificationSettings(member);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 pb-8">
-      <AppHeader
-        title="Settings"
-        right={
-          <MemberMenu
-            member={member}
-            manage={await currentManageHref()}
-            history={await currentHistoryHref()}
-          />
-        }
-      />
+      <AppHeader title="Settings" right={<MemberMenu member={member} manage={await currentManageHref()} />} />
       <WeekLookBand className="-mt-4" />
       <NotificationsCard
         endpoints={endpoints}

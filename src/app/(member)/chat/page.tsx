@@ -6,7 +6,7 @@ import { NoGroup } from "@/components/no-group";
 import { WeekLookBand } from "@/components/week-look";
 import { chatThread, markRead, mentionPeople } from "@/lib/chat/chat";
 import { toChatStateJson } from "@/lib/chat/json";
-import { currentGroupChoice, currentHistoryHref, currentManageHref } from "@/lib/groups/current";
+import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
 import { bannerPinned } from "@/lib/champion/banner";
 import { seasonResult } from "@/lib/results/results";
@@ -48,14 +48,7 @@ export default async function Chat() {
         <AppHeader
           title="Chat"
           sub={`${group.name} · ${plural(members, "member")}`}
-          right={
-            <MemberMenu
-              member={member}
-              group={<GroupSwitcher choice={choice} />}
-              manage={await currentManageHref()}
-              history={await currentHistoryHref()}
-            />
-          }
+          right={<MemberMenu member={member} group={<GroupSwitcher choice={choice} />} manage={await currentManageHref()} />}
         />
       </div>
       <WeekLookBand />
