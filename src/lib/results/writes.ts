@@ -36,7 +36,7 @@ import type { Commissioner } from "@/lib/members/authority";
 import { noteError } from "@/lib/notes";
 import { newlyClose, type CloseGameSink } from "@/lib/push/close-game";
 import { Refusal } from "@/lib/refusal";
-import { applyGamePatches, gameWithWeek, slateFor, type Slate } from "@/lib/slate/slate";
+import { applyGamePatches, feedSidesSwap, gameWithWeek, slateFor, type Slate } from "@/lib/slate/slate";
 import { toLiveFeed, type LiveFeed } from "./live-feed";
 import { describeResult, effectiveResult, REVIEW_AFTER_MS, settled, underway } from "./result";
 
@@ -295,32 +295,46 @@ export async function ingestResults(
     unlisted.size ? (await cfbd.games({ year: slate.season.year, week: slate.week.weekNumber })).map((g) => [g.id, g]) : [],
   );
   const nextOf = new Map<number, FeedColumns>();
+  const swaps = new Map<number, Partial<typeof games.$inferInsert>>();
   for (const game of slate.games) {
     const listed = board.get(game.cfbdGameId);
     const backstop = unlisted.has(game.cfbdGameId) ? feed.get(game.cfbdGameId) : undefined;
     const next = listed ? boardResult(listed) : backstop ? feedResult(backstop) : null;
     if (next !== null) nextOf.set(game.id, next);
+    // Points come by side: a row the feed lists the other way round is turned first (#645).
+    const sides = listed
+      ? feedSidesSwap(game, listed.homeTeam.id, listed.awayTeam.id)
+      : backstop
+        ? feedSidesSwap(game, backstop.homeId, backstop.awayId)
+        : null;
+    if (sides !== null) swaps.set(game.id, sides);
   }
+  // Every read below is of the rows as the feed's sides have them.
+  const rows: Game[] = slate.games.map((game) => ({ ...game, ...swaps.get(game.id) }));
   // Live is what this pass leaves under way, not what the rows walked in
   // with: a game kicking off now is fetched now, and one going final is not.
-  const live = slate.games.filter(
+  const live = rows.filter(
     (game) => nextOf.get(game.id)?.status === "in_progress" && !settled(effectiveResult(game, now)),
   );
   const plays = await ingestPlays(db, cfbd, live, now);
   const changed = await applyGamePatches(
     db,
-    slate.games,
+    rows,
     (game) => {
+      const swap = swaps.get(game.id);
       const next = nextOf.get(game.id);
-      if (next === undefined) return null;
+      if (next === undefined) return swap ?? null;
       const read = plays.get(game.id);
-      const withPlays = read ? { ...next, liveFeed: read.ok ? read.feed : game.liveFeed } : next;
+      // A stored slice from before the turn has its scores on the old sides: drop it rather than keep it.
+      const kept = swap ? null : game.liveFeed;
+      const withPlays = read ? { ...next, liveFeed: read.ok ? read.feed : kept } : next;
+      if (swap) return { ...swap, ...withPlays };
       return sameColumns(withPlays, game) ? null : withPlays;
     },
     now,
   );
   if (closeGames) {
-    const closes = newlyClose(slate.games, (game) => nextOf.get(game.id), now);
+    const closes = newlyClose(rows, (game) => nextOf.get(game.id), now);
     if (closes.length > 0) closeGames(db, closes);
   }
   return { changed };

@@ -322,6 +322,44 @@ describe("the daily refresh", () => {
     expect(await refreshUpcomingSlates(db, cfbd, rain, SUNDAY)).toEqual([]);
   });
 
+  test("a game the feed now lists the other way round is turned, so its detail and ranks stay with their teams (#645)", async () => {
+    const { db, jonah, candidate, rain } = await setup();
+    const week = await openWeek(db, jonah, 2);
+    const michigan = await addGame(db, jonah, week.id, candidate(OKLAHOMA_AT_MICHIGAN));
+    await setTiebreaker(db, jonah, week.id, michigan.id);
+    await publishSlate(db, jonah, week.id, TUESDAY_BEFORE);
+    // Stored with Oklahoma at home, as a slate built before CFBD swapped a neutral-site game's sides would be.
+    await db
+      .update(games)
+      .set({
+        homeTeamId: michigan.awayTeamId,
+        homeTeam: michigan.awayTeam,
+        homeRank: michigan.awayRank,
+        homeConference: michigan.awayConference,
+        awayTeamId: michigan.homeTeamId,
+        awayTeam: michigan.homeTeam,
+        awayRank: michigan.homeRank,
+        awayConference: michigan.homeConference,
+      })
+      .where(eq(games.id, michigan.id));
+
+    expect(await refreshUpcomingSlates(db, recordedCfbd("2026-week-2"), rain, TUESDAY_BEFORE)).toEqual([
+      { weekNumber: 2, changed: 1 },
+    ]);
+    const row = (await slateFor(db, week.id)).games[0];
+    expect(row).toMatchObject({
+      homeTeamId: michigan.homeTeamId,
+      homeTeam: michigan.homeTeam,
+      homeRank: michigan.homeRank,
+      homeConference: michigan.homeConference,
+      awayTeamId: michigan.awayTeamId,
+      awayTeam: michigan.awayTeam,
+      awayRank: michigan.awayRank,
+      spread: michigan.spread,
+    });
+    expect(row.detail).toEqual(michigan.detail);
+  });
+
   test("a game postponed past its stored kickoff takes its new time from the feed", async () => {
     const { db, jonah, candidate, rain } = await setup();
     const week = await openWeek(db, jonah, 2);

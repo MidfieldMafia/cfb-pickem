@@ -380,12 +380,14 @@ async function refreshWeek(db: Db, cfbd: CfbdClient, slate: Slate, rain: RainCha
     // Past its kickoff, a game is only refreshed when the feed has moved it
     // later: rescheduled, it has not been played, so it is upcoming again.
     if (game.kickoff <= now && fresh.kickoff <= now) return null;
-    const patch: Partial<typeof games.$inferInsert> = {};
-    if (fresh.kickoff.getTime() !== game.kickoff.getTime()) patch.kickoff = fresh.kickoff;
-    if (canonical(fresh.detail) !== canonical(game.detail)) patch.detail = fresh.detail;
-    if (fresh.spread !== game.spread) patch.spread = fresh.spread;
-    if (fresh.homeRank !== game.homeRank) patch.homeRank = fresh.homeRank;
-    if (fresh.awayRank !== game.awayRank) patch.awayRank = fresh.awayRank;
+    // The feed's detail and ranks are by side: turn the row first, or they land on the other team (#645).
+    const patch: Partial<typeof games.$inferInsert> = feedSidesSwap(game, fresh.homeTeamId, fresh.awayTeamId) ?? {};
+    const row = { ...game, ...patch };
+    if (fresh.kickoff.getTime() !== row.kickoff.getTime()) patch.kickoff = fresh.kickoff;
+    if (canonical(fresh.detail) !== canonical(row.detail)) patch.detail = fresh.detail;
+    if (fresh.spread !== row.spread) patch.spread = fresh.spread;
+    if (fresh.homeRank !== row.homeRank) patch.homeRank = fresh.homeRank;
+    if (fresh.awayRank !== row.awayRank) patch.awayRank = fresh.awayRank;
     return patch;
   }, now);
 }
@@ -452,6 +454,49 @@ export async function applyGamePatches(
   }
   await Promise.all(updates);
   return updates.length;
+}
+
+/**
+ * The patch that turns a row around when the feed now lists its two teams the
+ * other way round, else null. CFBD does this to neutral-site games: the Big
+ * Ten Championship went on the Week 14 slate with UCLA at home and the feed
+ * later made Indiana the home side (#645). Every feed read here is placed by
+ * side, never by team: the refresh's detail and ranks, the scoreboard's
+ * points, the live plays' score, the box score's `homeAway`. So a row has to
+ * keep the feed's home side, or the finals score backwards.
+ *
+ * Swaps every paired column: team, rank, conference, scores, override scores
+ * and the side with the ball. `liveFeed` is left alone: a pass that reads the
+ * feed writes it fresh for a game under way and nulls it otherwise. Picks and
+ * Locks hold a team id and Tiebreaker Guesses a total, so none of them move.
+ */
+export function feedSidesSwap(
+  game: Game,
+  feedHomeId: number,
+  feedAwayId: number,
+): Partial<typeof games.$inferInsert> | null {
+  if (feedHomeId !== game.awayTeamId || feedAwayId !== game.homeTeamId) return null;
+  return {
+    homeTeamId: game.awayTeamId,
+    homeTeam: game.awayTeam,
+    homeRank: game.awayRank,
+    homeConference: game.awayConference,
+    awayTeamId: game.homeTeamId,
+    awayTeam: game.homeTeam,
+    awayRank: game.homeRank,
+    awayConference: game.homeConference,
+    homeScore: game.awayScore,
+    awayScore: game.homeScore,
+    overrideHomeScore: game.overrideAwayScore,
+    overrideAwayScore: game.overrideHomeScore,
+    possession: game.possession === "home" ? "away" : game.possession === "away" ? "home" : null,
+  };
+}
+
+/** The row as it stands once `feedSidesSwap`'s patch, if any, is applied. */
+export function onFeedSides(game: Game, feedHomeId: number, feedAwayId: number): Game {
+  const swap = feedSidesSwap(game, feedHomeId, feedAwayId);
+  return swap ? { ...game, ...swap } : game;
 }
 
 /**
