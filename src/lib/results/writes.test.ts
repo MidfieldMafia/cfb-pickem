@@ -143,6 +143,49 @@ describe("results ingest", () => {
     });
   });
 
+  test("a row the feed now lists the other way round is turned before its score lands (#645)", async () => {
+    const { db, michigan, reload, ingest } = await setup();
+    // Stored with Oklahoma at home, as a slate built before CFBD swapped a neutral-site game's sides would be.
+    await db
+      .update(games)
+      .set({
+        homeTeamId: michigan.awayTeamId,
+        homeTeam: michigan.awayTeam,
+        homeRank: michigan.awayRank,
+        awayTeamId: michigan.homeTeamId,
+        awayTeam: michigan.homeTeam,
+        awayRank: michigan.homeRank,
+      })
+      .where(eq(games.id, michigan.id));
+
+    // The feed has Michigan at home, winning 27–24.
+    expect(await ingest(feedWith({ [OKLAHOMA_AT_MICHIGAN]: [24, 27] }), SUNDAY)).toEqual({ changed: 1 });
+    expect(await reload(michigan.id)).toMatchObject({
+      status: "final",
+      homeTeamId: michigan.homeTeamId,
+      homeTeam: michigan.homeTeam,
+      homeRank: michigan.homeRank,
+      homeScore: 27,
+      awayTeamId: michigan.awayTeamId,
+      awayScore: 24,
+    });
+    // Turned once, it reads the same as any other row.
+    expect(await ingest(feedWith({ [OKLAHOMA_AT_MICHIGAN]: [24, 27] }), SUNDAY)).toEqual({ changed: 0 });
+  });
+
+  test("the /games backstop turns a reversed row too", async () => {
+    const { db, miami, reload, ingest } = await setup();
+    await db
+      .update(games)
+      .set({ homeTeamId: miami.awayTeamId, homeTeam: miami.awayTeam, awayTeamId: miami.homeTeamId, awayTeam: miami.homeTeam })
+      .where(eq(games.id, miami.id));
+
+    const feed = feedWith({ [FAMU_AT_MIAMI]: [7, 45] }, {}, { offBoard: [FAMU_AT_MIAMI] });
+    expect(await ingest(feed, SUNDAY)).toEqual({ changed: 1 });
+    expect(feed.reads.games).toBe(1);
+    expect(await reload(miami.id)).toMatchObject({ homeTeamId: miami.homeTeamId, homeScore: 45, awayScore: 7 });
+  });
+
   test("a game that rolls off the board does not keep showing the last thing it was seen doing", async () => {
     const { texas, reload, ingest } = await setup();
 
