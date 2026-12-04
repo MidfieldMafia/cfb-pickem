@@ -78,6 +78,7 @@ Managed in Vercel (Production, Preview, Development). Pull them locally with `ve
 | `NEXT_PUBLIC_APP_URL` | Set by hand | Absolute URL used in magic links and texts. Production: `https://slate.midfield-mafia.com`. Development: `http://localhost:3000`. Unset in Preview; code should fall back to `https://${VERCEL_URL}` |
 | `PINGRAM_API_KEY` | Pingram dashboard | Sends text messages (free tier, 100 SMS a month) |
 | `PINGRAM_WEBHOOK_SECRET` | Pingram dashboard, Webhooks | Verifies the Events Webhook at `/api/pingram/events`, which records a member's STOP and START. Production only; unset, every delivery is refused |
+| `FEEDBACK_READ_KEY` | Generated | Bearer token the Feedback routine reads Feedback with, at `/api/feedback`, `/api/feedback/<id>` and `/api/feedback/<id>/screenshot`. Read-only, with no member names or ids. Production only; unset, every one answers 404 |
 
 ## Database and migrations
 

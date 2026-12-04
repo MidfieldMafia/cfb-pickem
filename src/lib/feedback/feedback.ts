@@ -178,7 +178,15 @@ export async function serveScreenshot(route: ScreenshotRoute, params: { id: stri
   const viewer = await route.currentMember();
   const id = Number(params.id);
   if (!viewer || !isCommissioner(viewer) || !Number.isSafeInteger(id) || id < 1) return notFound();
-  const row = await route.db.query.feedbackScreenshots.findFirst({ where: eq(feedbackScreenshots.feedbackId, id) });
+  return screenshotResponse(route.db, id);
+}
+
+/**
+ * Feedback `id`'s screenshot as `image/jpeg`, or a 404 when it has none.
+ * Never cached. Whoever calls it has already checked who is asking.
+ */
+export async function screenshotResponse(db: Db, id: number): Promise<Response> {
+  const row = await db.query.feedbackScreenshots.findFirst({ where: eq(feedbackScreenshots.feedbackId, id) });
   if (!row) return notFound();
   const bytes = Buffer.from(row.bytes, "base64");
   return new Response(bytes, {
