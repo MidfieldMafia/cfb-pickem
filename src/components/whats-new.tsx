@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOff, Flag, Megaphone, Trophy, X, type LucideIcon } from "lucide-react";
+import { Megaphone, Trophy, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { Button, MENU_ROW, SECTION_LABEL } from "@saturday-slate/design-system";
 import { hasSeen, markSeen, WHATS_NEW_OPEN } from "@/lib/whats-new";
@@ -17,18 +17,8 @@ const ENTRY: { id: string; label: string; items: { icon: LucideIcon; title: stri
   items: [
     {
       icon: Trophy,
-      title: "The Postseason board",
-      body: "From Championship Week, the Leaderboard opens on the Postseason board, where everyone starts from zero. The Season board stays as it stood after Week 13.",
-    },
-    {
-      icon: Flag,
-      title: "Championship Week",
-      body: "Week 14 wears a rust CHAMPIONSHIP WEEK band, and each conference championship game on Picks is billed by its title.",
-    },
-    {
-      icon: EyeOff,
-      title: "Hide the champion card",
-      body: "Tap the ✕ on the Regular Season Champion card on the Leaderboard to hide it for good, on every device.",
+      title: "Postseason has arrived",
+      body: "Starting this week, a new Leaderboard runs from the conference championships all the way to the National Championship. Everyone starts at 0, so the title is anyone's again.",
     },
   ],
 };
