@@ -22,9 +22,10 @@ import { championSheetSeenAction } from "./actions";
  * the URLs are unchanged, and the welcome and install pages stay outside it
  * because a first visit has nowhere else to go yet. The What's new modal
  * mounts here for the same reason, and so does the Week's Look: read here once,
- * each screen puts its `WeekLookBand` under its own header. The Regular Season
- * Champion's celebration sheet (#592) opens here too, on whichever member
- * screen is opened first once Week 13 is settled, until it is seen.
+ * each screen puts its `WeekLookBand` under its own header. A champion's
+ * celebration sheet (#592) opens here too, on whichever member screen is
+ * opened first once Week 13 is settled for the Regular Season Champion, and
+ * once Week 18 is for the Postseason Champion (#640), until each is seen.
  *
  * `requireMember` is cached per request, so the page underneath pays for the
  * session once, not twice.
@@ -44,7 +45,11 @@ export default async function MemberLayout({ children }: { children: ReactNode }
       {children}
       <WhatsNew />
       {sheet && groupId !== null ? (
-        <ChampionSheet key={groupId} {...sheet} onSeen={championSheetSeenAction.bind(null, groupId)} />
+        <ChampionSheet
+          key={`${groupId}-${sheet.title}`}
+          {...sheet}
+          onSeen={championSheetSeenAction.bind(null, groupId, sheet.title)}
+        />
       ) : null}
       <PushRegistrar />
       <BottomNav locked={locked} picksOpen={picksOpen} chatUnread={chatUnread} />

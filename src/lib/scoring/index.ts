@@ -9,7 +9,7 @@
  * - `scoreSeason` grades every published week and builds both Leaderboards:
  *   the Season board over Weeks 1 to 13, and the Postseason board, from zero,
  *   over every Week after (`stretchOf`).
- * - `regularSeasonChampions` names the Regular Season Champion off that grading.
+ * - `regularSeasonChampions` and `postseasonChampions` name each board's champion off that grading.
  *
  * A week counts for a member — a Played Week — when its Deadline fell after
  * they joined and they made at least one Pick on it. Those are two different
@@ -25,5 +25,5 @@
  */
 export { scoreWeek, weekComplete } from "./score-week";
 export { scoreSeason } from "./score-season";
-export { regularSeasonChampions, type ChampionCandidate } from "./champion";
-export { POSTSEASON_FINAL_WEEK, REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "./stretch";
+export { postseasonChampions, regularSeasonChampions, type ChampionCandidate } from "./champion";
+export { FINAL_WEEK, POSTSEASON_FINAL_WEEK, REGULAR_SEASON_FINAL_WEEK, stretchOf, type Stretch } from "./stretch";

@@ -742,9 +742,16 @@ export const tourDismissals = pgTable(
 );
 
 /**
- * The Regular Season Champion's celebration sheet, seen (#592): one row per
- * member, group and season, written however the sheet was dismissed, so it
- * shows once on any device. `asChampion` is whether they were the champion
+ * The two titles a season crowns (GLOSSARY.md), named after the board each is
+ * crowned on: `season` the Regular Season Champion, `postseason` the
+ * Postseason Champion (#640).
+ */
+export const championTitles = ["season", "postseason"] as const;
+
+/**
+ * A champion's celebration sheet, seen (#592): one row per member, group,
+ * season and title (#640), written however the sheet was dismissed, so each
+ * title's shows once on any device. `asChampion` is whether they were the champion
  * when they saw it: a Result Override that crowns someone who had already
  * seen it as another member shows it to them once more, and one that takes
  * the title away never replays it.
@@ -761,17 +768,21 @@ export const championSheetViews = pgTable(
     seasonId: integer("season_id")
       .notNull()
       .references(() => seasons.id),
+    /** Which title's sheet. Every row from before the Postseason Champion is the Regular Season's. */
+    title: text("title", { enum: championTitles }).notNull().default("season"),
     asChampion: boolean("as_champion").notNull(),
     seenAt: utc("seen_at").notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.memberId, t.groupId, t.seasonId] })],
+  (t) => [primaryKey({ columns: [t.memberId, t.groupId, t.seasonId, t.title] })],
 );
 
 /**
- * The Regular Season Champion card's ✕ on the Season board (#616): no row
- * shows the card, a row hides it for good on every device. Keyed like
- * `championSheetViews`, so next season's champion shows again. It hides only
- * the card: the champion's Trophy in the table and the sheet keep their own rules.
+ * A champion card's ✕ (#616): no row shows the card, a row hides it for good
+ * on every device. Keyed like `championSheetViews`, so next season's champion
+ * shows again, and by title (#640), so hiding the Regular Season Champion's
+ * card on the Season board never hides the Postseason Champion's. It hides
+ * only the card: the champion's Trophy in the table and the sheet keep their
+ * own rules.
  */
 export const championCardDismissals = pgTable(
   "champion_card_dismissals",
@@ -785,9 +796,11 @@ export const championCardDismissals = pgTable(
     seasonId: integer("season_id")
       .notNull()
       .references(() => seasons.id),
+    /** Which title's card. Every row from before the Postseason Champion is the Regular Season's. */
+    title: text("title", { enum: championTitles }).notNull().default("season"),
     dismissedAt: utc("dismissed_at").notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.memberId, t.groupId, t.seasonId] })],
+  (t) => [primaryKey({ columns: [t.memberId, t.groupId, t.seasonId, t.title] })],
 );
 
 export const seasonsRelations = relations(seasons, ({ many }) => ({ weeks: many(weeks) }));

@@ -7,14 +7,25 @@ import { shareText, shareWin } from "./share";
 
 describe("the text", () => {
   test("names the title and the points, and never the group", () => {
-    expect(shareText({ year: 2026, points: 128, co: false })).toBe(
+    expect(shareText({ year: 2026, points: 128, co: false, title: "season" })).toBe(
       "I'm the 2026 Saturday Slate Regular Season Champion with 128 points.",
     );
   });
 
   test("is a co-champion's when the title is shared", () => {
-    expect(shareText({ year: 2026, points: 128, co: true })).toBe(
+    expect(shareText({ year: 2026, points: 128, co: true, title: "season" })).toBe(
       "I'm a 2026 Saturday Slate Regular Season co-champion with 128 points.",
+    );
+  });
+});
+
+describe("the Postseason text", () => {
+  test("names the Postseason title", () => {
+    expect(shareText({ year: 2026, points: 64, co: false, title: "postseason" })).toBe(
+      "I'm the 2026 Saturday Slate Postseason Champion with 64 points.",
+    );
+    expect(shareText({ year: 2026, points: 64, co: true, title: "postseason" })).toBe(
+      "I'm a 2026 Saturday Slate Postseason co-champion with 64 points.",
     );
   });
 });

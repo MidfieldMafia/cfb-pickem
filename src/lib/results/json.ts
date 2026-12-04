@@ -6,6 +6,7 @@
  * a value import added to `./results` from a client file would pull the
  * server-only grading in with it, and only `next build` would say so.
  */
+import type { championTitles } from "@/db/schema";
 import type * as engine from "@/lib/scoring/types";
 import type { GameView, MemberJson, WeekJson } from "@/lib/slate/json";
 
@@ -128,12 +129,21 @@ export interface LeaderboardRow {
 }
 
 /**
- * The Regular Season Champion (`regularSeasonChampions`), as a screen shows
- * it: more than one member only when they tie on every season tiebreak.
+ * Which title a champion holds: `season` is the Regular Season Champion,
+ * crowned on the Season board once Week 13 is settled, and `postseason` the
+ * Postseason Champion, on the Postseason board once Week 18 is (GLOSSARY.md).
+ * Named after the board each is crowned on (`Stretch`).
  */
-export interface RegularSeasonChampion {
+export type ChampionTitle = (typeof championTitles)[number];
+
+/**
+ * A champion (`regularSeasonChampions`, `postseasonChampions`), as a screen
+ * shows it: more than one member only when they tie on every season tiebreak.
+ */
+export interface Champion {
+  title: ChampionTitle;
   members: ScoredMember[];
-  /** Their points through Week 13, the same for every co-champion. */
+  /** Their points on the board that crowned them, the same for every co-champion. */
   points: number;
   /**
    * A Result Override that stands over a feed's final crowned someone else:

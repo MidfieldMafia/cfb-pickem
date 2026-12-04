@@ -1,16 +1,28 @@
+import type { Champion } from "@/lib/results/json";
 import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
 
 /**
- * Whether the Regular Season Champion's banner is pinned above Chat (#611): from
- * Week 13 settling until Championship Week's slate is published, then gone for
- * everyone for the rest of the season. The title's home after that is the
- * Season board. A member's dismissal of the card there plays no part.
+ * Which champion's banner is pinned above Chat, if any (#611, #640):
  *
- * `champion` is `seasonResult`'s, null until Week 13 is settled.
- * `publishedWeekNumbers` is every published Week of the season, whether or not
- * its Deadline has passed: publishing is the moment, not the first kickoff.
+ * - The Regular Season Champion's from Week 13 settling until Championship
+ *   Week's slate is published, then gone for everyone for the rest of the
+ *   season. The title's home after that is the Season board.
+ * - The Postseason Champion's from Week 18 settling for the rest of the
+ *   season: no Week follows to unpin it, and the next season's first Week
+ *   starts a season with no champion yet.
+ *
+ * A member's dismissal of a card plays no part.
+ *
+ * The champions are `seasonResult`'s, each null until its last Week is
+ * settled. `publishedWeekNumbers` is every published Week of the season,
+ * whether or not its Deadline has passed: publishing is the moment, not the
+ * first kickoff.
  */
-export function bannerPinned(champion: object | null, publishedWeekNumbers: readonly number[]): boolean {
-  if (!champion) return false;
-  return !publishedWeekNumbers.some((n) => n > REGULAR_SEASON_FINAL_WEEK);
+export function pinnedChampion(
+  { champion, postseasonChampion }: { champion: Champion | null; postseasonChampion: Champion | null },
+  publishedWeekNumbers: readonly number[],
+): Champion | null {
+  if (postseasonChampion) return postseasonChampion;
+  if (!champion) return null;
+  return publishedWeekNumbers.some((n) => n > REGULAR_SEASON_FINAL_WEEK) ? null : champion;
 }

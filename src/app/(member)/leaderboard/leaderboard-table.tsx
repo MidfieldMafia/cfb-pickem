@@ -224,8 +224,9 @@ function AliveMark({ clinched }: { clinched: boolean }) {
 
 /**
  * `championId` is the member the Trophy belongs to, decided by the page: the
- * Regular Season Champion on the Season board, and nobody before Week 13 is
- * settled, when a mark beside whoever happens to be leading reads as a result.
+ * Regular Season Champion on the Season board and the Postseason Champion on
+ * the Postseason board, and nobody before that board's last Week is settled,
+ * when a mark beside whoever happens to be leading reads as a result.
  *
  * `stillAlive` is the page's answer (`boardStillAlive`) to who can still
  * finish first on the Postseason board before its last Week kicks off: null
@@ -302,7 +303,7 @@ export function LeaderboardTable({
                         {you ? <span className="sr-only">(you)</span> : null}
                         {row.member.id === championId ? (
                           <Badge variant="leader">
-                            <Trophy size={12} aria-hidden /> <span className="sr-only">Season champion</span>
+                            <Trophy size={12} aria-hidden /> <span className="sr-only">Champion</span>
                           </Badge>
                         ) : null}
                       </span>

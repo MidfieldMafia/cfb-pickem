@@ -11,7 +11,7 @@ import { WeekLookBand } from "@/components/week-look";
 import { championCardDismissed } from "@/lib/champion/card";
 import { currentGroupChoice, currentManageHref } from "@/lib/groups/current";
 import { requireMember } from "@/lib/members/current";
-import { effectiveResult, seasonResult } from "@/lib/results/results";
+import { championOf, effectiveResult, seasonResult } from "@/lib/results/results";
 import { boardStillAlive } from "@/lib/results/still-alive";
 import { weeklyContenders, weeklyWinners, weeklyWinSentence } from "@/lib/results/summary";
 import { freshSlate } from "@/lib/week/week";
@@ -53,6 +53,10 @@ import { WeeklyScoreList } from "./weekly-score";
  * champion's row wears the Trophy. The card's ✕ hides it from that member for
  * the season, on every device (#616); the Trophy stays.
  *
+ * Once Week 18 is settled the Postseason board does the same for the
+ * Postseason Champion (#640): the same card, titled for the Postseason, its
+ * own ✕, and the Trophy on the Postseason board.
+ *
  * From Week 14's publish there are two boards (ADR 0002, #610): the Season
  * board stops at Week 13, and the Postseason board starts everyone from zero
  * at Week 14. The Leaderboard then opens on Postseason rather than Season,
@@ -92,13 +96,14 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const onBoard = board ? boardWeeks(played, board) : [];
   const rows = board === "postseason" ? season.postseason : season.leaderboard;
   const arrowsSince = movedSince(onBoard);
-  // The Trophy marks the Regular Season Champion's row on the Season board; co-champions share the card instead.
-  const champions = season.champion?.members ?? [];
-  const championId = board === "season" && champions.length === 1 ? champions[0].id : null;
-  // The champion's card, unless this member has hidden it with its ✕.
+  // The board's own champion: the Regular Season Champion on the Season board, the Postseason Champion on the Postseason board.
+  const champion = board ? championOf(season, board) : null;
+  // The Trophy marks that champion's row; co-champions share the card instead.
+  const championId = champion?.members.length === 1 ? champion.members[0].id : null;
+  // The champion's card, unless this member has hidden that title's with its ✕.
   const championCard =
-    board === "season" && season.champion && !(await championCardDismissed(db(), member.id, choice.current.id, season.season.id))
-      ? season.champion
+    champion && !(await championCardDismissed(db(), member.id, choice.current.id, season.season.id, champion.title))
+      ? champion
       : null;
   // Before the national championship's Week kicks off, who can still finish first on the Postseason board.
   const alive = boardStillAlive(board, rows, played, slate, now);
@@ -152,11 +157,11 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
             <>
               {championCard ? (
                 <div className="pb-4">
-                  {/* Keyed by group, so a ✕ tapped in one group does not hide another's card after a switch. */}
+                  {/* Keyed by group and title, so a ✕ tapped in one group, or on one board, does not hide another's card after a switch. */}
                   <ChampionCard
-                    key={choice.current.id}
+                    key={`${choice.current.id}-${championCard.title}`}
                     champion={championCard}
-                    onDismiss={championCardDismissAction.bind(null, choice.current.id)}
+                    onDismiss={championCardDismissAction.bind(null, choice.current.id, championCard.title)}
                   />
                 </div>
               ) : null}

@@ -4,11 +4,13 @@ import { Trophy, X } from "lucide-react";
 import { useState } from "react";
 import { Pennant } from "@/components/pennant";
 import { plural } from "@/lib/plural";
-import type { RegularSeasonChampion } from "@/lib/results/json";
+import type { Champion } from "@/lib/results/json";
 import { championLabel, championSentence, listNames } from "@/lib/results/summary";
 
 /**
- * The Regular Season Champion at the top of the Season board (#589, design B
+ * A champion at the top of the board that crowned them: the Regular Season
+ * Champion on the Season board, the Postseason Champion on the Postseason
+ * board (#640), the same card titled for each (#589, design B
  * of #587, "the program page"): paper ruled top and bottom in the rivalry
  * titles' rust double rule, a trophy, the title, each champion's Pennant, the
  * name in Chivo and the points. Co-champions share the one card.
@@ -24,19 +26,19 @@ export function ChampionCard({
   champion,
   onDismiss,
 }: {
-  champion: RegularSeasonChampion;
+  champion: Champion;
   onDismiss: () => void | Promise<void>;
 }) {
   const [hidden, setHidden] = useState(false);
   if (hidden) return null;
-  const { members, points, corrected } = champion;
+  const { title, members, points, corrected } = champion;
   const dismiss = () => {
     setHidden(true);
     Promise.resolve(onDismiss()).catch(() => {});
   };
   return (
     <section
-      aria-label={championSentence(members)}
+      aria-label={championSentence(members, title)}
       className="relative flex flex-col items-center gap-1 border-y-[3px] border-double border-secondary bg-card p-3 text-center"
     >
       <button
@@ -48,7 +50,7 @@ export function ChampionCard({
         <X size={18} aria-hidden />
       </button>
       <Trophy size={22} className="text-secondary" aria-hidden />
-      <p className="text-xs leading-4 font-bold tracking-[0.08em] text-secondary uppercase">{championLabel(members)}</p>
+      <p className="text-xs leading-4 font-bold tracking-[0.08em] text-secondary uppercase">{championLabel(members, title)}</p>
       <div className="flex gap-2">
         {members.map((m) => (
           <Pennant key={m.id} avatarId={m.avatarId} name={m.displayName} size={56} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { regularSeasonChampions, scoreSeason } from "./index";
+import { postseasonChampions, regularSeasonChampions, scoreSeason } from "./index";
 import { finalGame, rules2026, week } from "./fixtures/build";
 import type { Game, Member, Pick, Week } from "./types";
 
@@ -74,5 +74,39 @@ describe("regularSeasonChampions", () => {
     // Sam passes Dee over Weeks 14 and 15, after the title was decided.
     const weeks = [oneGameWeek(12, ["dee", "sam"]), oneGameWeek(13, ["dee"]), oneGameWeek(14, ["sam"]), oneGameWeek(15, ["sam"])];
     expect(champions(weeks)).toEqual(["dee"]);
+  });
+});
+
+describe("postseasonChampions", () => {
+  function postseason(weeks: Week[], candidates = everyoneActive) {
+    return postseasonChampions(scoreSeason(rules2026, weeks, members), candidates).map((row) => row.memberId);
+  }
+
+  it("names nobody before Week 18 is settled", () => {
+    expect(postseason([oneGameWeek(14, ["dee"]), oneGameWeek(17, ["dee"])])).toEqual([]);
+    const pending = oneGameWeek(18, ["dee"], { status: "in_progress" });
+    expect(postseason([oneGameWeek(14, ["dee"]), pending])).toEqual([]);
+  });
+
+  it("names the member first on the Postseason board once Week 18 is settled, with their Postseason points", () => {
+    // Sam led the regular season; the Postseason starts everyone from zero.
+    const weeks = [oneGameWeek(12, ["sam"]), oneGameWeek(13, ["sam"]), oneGameWeek(14, ["dee", "sam"]), oneGameWeek(18, ["dee"])];
+    const result = postseasonChampions(scoreSeason(rules2026, weeks, members), everyoneActive);
+    expect(result.map((r) => [r.memberId, r.totalPoints])).toEqual([["dee", 20]]);
+  });
+
+  it("crowns co-champions when the top members tie on every tiebreak", () => {
+    expect(postseason([oneGameWeek(14, ["dee", "kim"]), oneGameWeek(18, ["dee", "kim"])]).sort()).toEqual(["dee", "kim"]);
+  });
+
+  it("passes over a leader who has left the group for the top member still in it", () => {
+    const deeLeft = everyoneActive.map((m) => (m.id === "dee" ? { ...m, active: false } : m));
+    expect(postseason([oneGameWeek(14, ["dee", "kim"]), oneGameWeek(18, ["dee"])], deeLeft)).toEqual(["kim"]);
+  });
+
+  it("leaves the Regular Season Champion where Week 13 put them", () => {
+    const weeks = [oneGameWeek(13, ["sam"]), oneGameWeek(18, ["dee"])];
+    expect(champions(weeks)).toEqual(["sam"]);
+    expect(postseason(weeks)).toEqual(["dee"]);
   });
 });

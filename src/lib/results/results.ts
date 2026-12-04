@@ -23,7 +23,7 @@ import { groupBoard, type BoardMember } from "@/lib/groups/memberships";
 import type { Commissioner } from "@/lib/members/authority";
 import { seasonEntries, weekEntries } from "@/lib/picks/picks";
 import { plural } from "@/lib/plural";
-import { regularSeasonChampions, scoreSeason, scoreWeek, stretchOf, type Stretch } from "@/lib/scoring";
+import { postseasonChampions, regularSeasonChampions, scoreSeason, scoreWeek, stretchOf, type Stretch } from "@/lib/scoring";
 import type * as engine from "@/lib/scoring/types";
 import {
   toGameView,
@@ -50,8 +50,9 @@ import {
 } from "./result";
 import { toEngineMember, toEngineWeek } from "./engine";
 import type {
+  Champion,
+  ChampionTitle,
   LeaderboardRow,
-  RegularSeasonChampion,
   Reveal,
   RevealPick,
   ScoredMember,
@@ -218,8 +219,10 @@ export interface SeasonResult {
   postseason: LeaderboardRow[];
   /** A Postseason Week is published, played or not: the Leaderboard offers, and opens on, the Postseason board. */
   postseasonOpen: boolean;
-  /** Null until Week 13 is settled. */
-  champion: RegularSeasonChampion | null;
+  /** The Regular Season Champion: null until Week 13 is settled. */
+  champion: Champion | null;
+  /** The Postseason Champion: null until Week 18 is settled. */
+  postseasonChampion: Champion | null;
 }
 
 /** The member rows a graded read joins against, keyed the way the engine names them. */
@@ -384,7 +387,14 @@ interface SeasonPass {
   rows: BoardMember[];
   graded: engine.SeasonResult;
   postseasonOpen: boolean;
-  champion: { memberIds: string[]; points: number; corrected: boolean } | null;
+  champions: Record<ChampionTitle, Crowned | null>;
+}
+
+/** A champion as the grading names them, before the member rows are joined on. */
+interface Crowned {
+  memberIds: string[];
+  points: number;
+  corrected: boolean;
 }
 
 /**
@@ -467,18 +477,26 @@ async function gradeSeason(db: Db, groupId: number, now: Date): Promise<SeasonPa
 
   const graded = grade((game) => game);
   const candidates = rows.map((m, i) => ({ ...engineMembers[i], active: m.active }));
-  const crowned = regularSeasonChampions(graded, candidates);
-  if (crowned.length === 0) return { season, played, rows, graded, postseasonOpen, champion: null };
+  const crown = { season: regularSeasonChampions, postseason: postseasonChampions };
+  const crowned = { season: crown.season(graded, candidates), postseason: crown.postseason(graded, candidates) };
+  if (crowned.season.length === 0 && crowned.postseason.length === 0) {
+    return { season, played, rows, graded, postseasonOpen, champions: { season: null, postseason: null } };
+  }
   // Only once there is a champion is the season graded a second time, on the
   // feed's finals, to see whether a correction is what crowned them.
-  const fed = regularSeasonChampions(grade(asTheFeedHadIt), candidates).map((row) => row.memberId);
-  const memberIds = crowned.map((row) => row.memberId);
-  const corrected = fed.length !== memberIds.length || fed.some((id) => !memberIds.includes(id));
-  return { season, played, rows, graded, postseasonOpen, champion: { memberIds, points: crowned[0].totalPoints, corrected } };
+  const fed = grade(asTheFeedHadIt);
+  const titled = (title: ChampionTitle): Crowned | null => {
+    if (crowned[title].length === 0) return null;
+    const memberIds = crowned[title].map((row) => row.memberId);
+    const fedIds = crown[title](fed, candidates).map((row) => row.memberId);
+    const corrected = fedIds.length !== memberIds.length || fedIds.some((id) => !memberIds.includes(id));
+    return { memberIds, points: crowned[title][0].totalPoints, corrected };
+  };
+  return { season, played, rows, graded, postseasonOpen, champions: { season: titled("season"), postseason: titled("postseason") } };
 }
 
 /** The Leaderboard and the played Weeks, as the read models screens take. */
-function seasonView({ season, played, rows, graded, postseasonOpen, champion }: SeasonPass): SeasonResult {
+function seasonView({ season, played, rows, graded, postseasonOpen, champions }: SeasonPass): SeasonResult {
   const byId = memberIndex(rows);
   const stillIn = new Set(rows.filter((m) => m.active).map((m) => m.id));
   // The engine answers in week numbers, which are unique within a season; nothing here leans on read order.
@@ -488,18 +506,31 @@ function seasonView({ season, played, rows, graded, postseasonOpen, champion }: 
     active: stillIn.has(Number(memberId)),
     ...rest,
   });
+  const toChampion = (title: ChampionTitle): Champion | null => {
+    const crowned = champions[title];
+    return (
+      crowned && {
+        title,
+        members: crowned.memberIds.map((id) => byId.get(id)!),
+        points: crowned.points,
+        corrected: crowned.corrected,
+      }
+    );
+  };
   return {
     season,
     weeks: graded.weeks.map((result) => toGradedWeek(weekOf.get(result.weekNumber)!, result, byId)),
     leaderboard: graded.leaderboard.map(toRow),
     postseason: graded.postseason.map(toRow),
     postseasonOpen,
-    champion: champion && {
-      members: champion.memberIds.map((id) => byId.get(id)!),
-      points: champion.points,
-      corrected: champion.corrected,
-    },
+    champion: toChampion("season"),
+    postseasonChampion: toChampion("postseason"),
   };
+}
+
+/** `title`'s champion in a graded season: the Regular Season Champion for `season`, the Postseason Champion for `postseason`. */
+export function championOf(result: SeasonResult, title: ChampionTitle): Champion | null {
+  return title === "season" ? result.champion : result.postseasonChampion;
 }
 
 /**
