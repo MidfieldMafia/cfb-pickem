@@ -18,7 +18,7 @@ const ENTRY: { id: string; label: string; items: { icon: LucideIcon; title: stri
     {
       icon: Trophy,
       title: "Postseason has arrived",
-      body: "Starting this week, a new Leaderboard runs from the conference championships all the way to the National Championship. Everyone starts at 0, so the title is anyone's again.",
+      body: "Starting this week, a new Leaderboard runs from the Conference Championships all the way to the National Championship game. Everyone starts at 0, so the title is anyone's again.",
     },
   ],
 };
