@@ -79,6 +79,8 @@ Managed in Vercel (Production, Preview, Development). Pull them locally with `ve
 | `PINGRAM_API_KEY` | Pingram dashboard | Sends text messages (free tier, 100 SMS a month) |
 | `PINGRAM_WEBHOOK_SECRET` | Pingram dashboard, Webhooks | Verifies the Events Webhook at `/api/pingram/events`, which records a member's STOP and START. Production only; unset, every delivery is refused |
 | `FEEDBACK_READ_KEY` | Generated | Bearer token the Feedback routine reads Feedback with, at `/api/feedback`, `/api/feedback/<id>` and `/api/feedback/<id>/screenshot`. Read-only, with no member names or ids. Production only; unset, every one answers 404 |
+| `FEEDBACK_ROUTINE_FIRE_URL` | claude.ai, the Feedback routine's API trigger | Fire URL the app posts `Feedback #<id>` to once a member's Feedback is saved. Secret, Production only; unset, nothing fires. Never retried: a lost fire waits for the routine's sweep |
+| `FEEDBACK_ROUTINE_TOKEN` | claude.ai, the Feedback routine's API trigger | Bearer token for that Fire URL; it can only start that routine. Secret, Production only; Regenerate revokes the old one |
 
 ## Database and migrations
 
