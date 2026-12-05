@@ -28,8 +28,9 @@ export interface LiveRowTeams {
  * "3rd & 7 at UGA 35", "1st & Goal at UGA 5", "3rd & 2 at 50". The feed
  * header's `yardsToGoal` counts towards the goal the team with the ball
  * attacks, so the spot is in the defending side's half under 50 and in the
- * offense's own over it. Null with no down to play — after a timeout or a
- * touchdown, at a break — and the top-left then stays empty.
+ * offense's own over it. Null with no down to play — after a touchdown or a
+ * field goal, at a break — and the top-left then stays empty. A
+ * timeout keeps the down it found (`toLiveFeed`).
  */
 export function downAndDistance(live: Pick<LiveScore, "situation" | "feed">, teams: LiveRowTeams): string | null {
   const { feed } = live;

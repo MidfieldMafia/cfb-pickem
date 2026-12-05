@@ -38,8 +38,9 @@ export interface LiveFeed {
   play: LivePlay;
   /**
    * The next snap's down, 1–4, from the game header. Null when the header
-   * has none to give: it writes 0 after a timeout, -1 after a touchdown, and
-   * null once final. `distance` is null with it.
+   * has none to give: it writes -1 after a touchdown and null once final.
+   * After a timeout it writes 0, and the row keeps the down it held before
+   * the timeout instead. `distance` is null with it.
    */
   down: number | null;
   distance: number | null;
@@ -75,17 +76,40 @@ export function newestPlay(drives: readonly CfbdLiveDrive[]): CfbdLivePlay | nul
   return null;
 }
 
-/** The row's slice of one response. Null when the feed has logged no play for the game yet. */
-export function toLiveFeed(feed: CfbdLiveGame, teams: FieldTeams): LiveFeed | null {
+const TIMEOUT = /^(timeout|official timeout)$/i;
+
+/**
+ * The next snap the previous slice held, while nothing but timeouts has been
+ * logged since it was read. The header writes down 0 after a timeout, but a
+ * timeout leaves the down where it was. Null otherwise, and after a score:
+ * the timeout that follows a field goal has a kickoff next, not a down, and
+ * the slice read before it held none.
+ */
+function heldThroughTimeout(
+  plays: readonly CfbdLivePlay[],
+  previous: LiveFeed | null,
+): Pick<LiveFeed, "down" | "distance" | "yardsToGoal"> | null {
+  if (previous?.down == null || !TIMEOUT.test(plays.at(-1)?.playType ?? "")) return null;
+  const at = plays.findIndex((play) => play.id === previous.play.id);
+  if (at < 0 || !plays.slice(at + 1).every((play) => TIMEOUT.test(play.playType))) return null;
+  return { down: previous.down, distance: previous.distance, yardsToGoal: previous.yardsToGoal };
+}
+
+/**
+ * The row's slice of one response. Null when the feed has logged no play for
+ * the game yet. `previous` is the slice the game's row already holds, for
+ * the down a timeout leaves standing (`heldThroughTimeout`).
+ */
+export function toLiveFeed(feed: CfbdLiveGame, teams: FieldTeams, previous: LiveFeed | null = null): LiveFeed | null {
   const play = newestPlay(feed.drives);
   if (play === null) return null;
+  const plays = feed.drives.flatMap((drive) => drive.plays);
   const hasDown = feed.down !== null && feed.down >= 1 && feed.down <= 4;
-  const header = {
+  const header = (!hasDown && heldThroughTimeout(plays, previous)) || {
     down: hasDown ? feed.down : null,
     distance: hasDown ? feed.distance : null,
     yardsToGoal: feed.yardsToGoal,
   };
-  const plays = feed.drives.flatMap((drive) => drive.plays);
   // The same vote the Game sheet names the teams by (`gameFeed`).
   const abbrs = sideAbbreviations(plays, teams);
   return {

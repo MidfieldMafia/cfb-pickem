@@ -134,9 +134,9 @@ export const fromGoal = (side: Side, yardsToGoal: number): Yard => goalAttacked(
 /** The spot `yards` from `side`'s own goal line, as "CCU31" reads when CCU is `side`. */
 const ownSpot = (side: Side, yards: number): Yard => (side === "away" ? yards : 100 - yards);
 
-/** A team abbreviation as the feed spells it: "CCU", "OU", "State", "Mizzou". */
-const ABBR = String.raw`[A-Z][A-Za-z&-]{0,6}`;
-/** "CCU31", "OU 28", "State33": a team abbreviation, then the yard line in two digits. */
+/** A team abbreviation as the feed spells it: "CCU", "OU", "State", "Mizzou", and in two words "JAX ST". */
+const ABBR = String.raw`[A-Z][A-Za-z&-]{0,6}(?: [A-Z][A-Za-z&-]{0,6})?`;
+/** "CCU31", "OU 28", "State33", "JAX ST44": a team abbreviation, then the yard line in two digits. */
 const SPOT = String.raw`(${ABBR}?) ?(\d{2})(?!\d)`;
 const re = (source: string, flags = "") => new RegExp(source.replaceAll("SPOT", SPOT), flags);
 
