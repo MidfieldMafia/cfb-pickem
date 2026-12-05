@@ -108,8 +108,8 @@ describe("Feedback routine fire", () => {
     expect(results.every((r) => r.status === "fulfilled")).toBe(true);
     expect(calls).toHaveLength(1);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0].join(" "))).toContain(`Feedback #${state.sent}`);
-    expect(String(warn.mock.calls[0].join(" "))).toContain("429");
+    expect(warn.mock.calls[0].join(" ")).toContain(`Feedback #${state.sent}`);
+    expect(warn.mock.calls[0].join(" ")).toContain("429");
   });
 
   test("a fire that never reaches the API is logged once and swallowed", async () => {
@@ -125,8 +125,8 @@ describe("Feedback routine fire", () => {
     expect(results.every((r) => r.status === "fulfilled")).toBe(true);
     expect(calls).toHaveLength(1);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0].join(" "))).toContain(`Feedback #${state.sent}`);
-    expect(String(warn.mock.calls[0].join(" "))).toContain("fetch failed");
+    expect(warn.mock.calls[0].join(" ")).toContain(`Feedback #${state.sent}`);
+    expect(warn.mock.calls[0].join(" ")).toContain("fetch failed");
   });
 
   test("a failed fire does not stop the New Feedback push, nor a failed push the fire", async () => {
