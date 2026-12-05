@@ -68,6 +68,54 @@ describe("the row's slice of the live feed", () => {
   });
 });
 
+describe("a timeout keeps the down it found", () => {
+  // The Q2 response, then the same with a timeout logged after its newest play and the header's down at 0.
+  const before = toLiveFeed(LIBERTY_AT_COASTAL_Q2, TEAMS)!;
+  const drives = LIBERTY_AT_COASTAL_Q2.drives;
+  const last = drives.at(-1)!;
+  const snap = last.plays.at(-1)!;
+  const logged = (...plays: { id: string; playType: string; playText: string }[]) => ({
+    ...LIBERTY_AT_COASTAL_Q2,
+    down: 0,
+    distance: 0,
+    yardsToGoal: 0,
+    drives: [...drives.slice(0, -1), { ...last, plays: [...last.plays, ...plays.map((p) => ({ ...snap, ...p }))] }],
+  });
+  const timeout = { id: "t1", playType: "Timeout", playText: "Timeout Coastal Carolina, clock 10:27" };
+
+  test("the slice read before the timeout carries its down, distance and spot", () => {
+    expect(toLiveFeed(logged(timeout), TEAMS, before)).toMatchObject({
+      play: { id: "t1", type: "Timeout" },
+      down: 2,
+      distance: 7,
+      yardsToGoal: 31,
+    });
+  });
+
+  test("and keeps carrying it on the next pass, and through a second timeout", () => {
+    const held = toLiveFeed(logged(timeout), TEAMS, before)!;
+    const second = { id: "t2", playType: "Official Timeout", playText: "Official Timeout" };
+    expect(toLiveFeed(logged(timeout), TEAMS, held)).toMatchObject({ down: 2, distance: 7, yardsToGoal: 31 });
+    expect(toLiveFeed(logged(timeout, second), TEAMS, held)).toMatchObject({ down: 2, distance: 7 });
+  });
+
+  test("a snap logged since the slice was read is the header's to say", () => {
+    const run = { id: "r1", playType: "Rush", playText: "(10:00) #4 K.Davis rush middle for 4 yards gain to the CCU27" };
+    expect(toLiveFeed(logged(run, timeout), TEAMS, before)).toMatchObject({ down: null, distance: null });
+  });
+
+  test("with no down before the timeout, as after a field goal, there is none after it", () => {
+    expect(toLiveFeed(logged(timeout), TEAMS, { ...before, down: null, distance: null })).toMatchObject({
+      down: null,
+      distance: null,
+    });
+  });
+
+  test("with no slice before it, the header's 0 is no down", () => {
+    expect(toLiveFeed(logged(timeout), TEAMS)).toMatchObject({ down: null, distance: null });
+  });
+});
+
 describe("the running score to show", () => {
   const feed = (period: number, clock: string, awayScore: number, homeScore: number): LiveFeed => ({
     ...toLiveFeed(LIBERTY_AT_COASTAL_Q2, TEAMS)!,

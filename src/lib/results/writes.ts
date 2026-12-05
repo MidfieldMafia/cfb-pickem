@@ -215,7 +215,7 @@ async function ingestPlays(db: Db, cfbd: CfbdClient, live: Game[], now: Date): P
     }
     try {
       const plays = await cfbd.livePlays(game.cfbdGameId);
-      reads.set(game.id, { ok: true, feed: toLiveFeed(plays, game) });
+      reads.set(game.id, { ok: true, feed: toLiveFeed(plays, game, game.liveFeed) });
       rows.push({ gameId: game.id, drives: plays.drives, fetchedAt: now });
     } catch (error) {
       console.warn(`Live plays skipped for game ${game.cfbdGameId}:`, error instanceof Error ? error.message : error);

@@ -60,6 +60,9 @@ describe("other spellings of a spot", () => {
   test.each([
     ["State", "OU "],
     ["Mizzou", "OU "],
+    // Jacksonville State in 2026-12-04's feed: "to the JAX ST44".
+    ["JAX ST", "LIB"],
+    ["CCU", "JAX ST"],
   ])(
     "spelled %s31 and %s31, the abbreviations vote for their sides and the whole game draws as it does",
     (home, away) => {
