@@ -1,6 +1,17 @@
 {
-  "generatedAt": "2026-12-03T13:14:03.814Z",
+  "generatedAt": "2026-12-10T13:12:25.881Z",
   "entries": [
+    {
+      "from": "2026-12-06",
+      "to": "2026-12-12",
+      "items": [
+        "Once Week 18 is settled, the Postseason board crowns its Postseason Champion with a card, a Trophy, a celebration sheet and a banner in Chat.",
+        "When the data feed swaps which team is home, each team keeps its own rank, stats, spread and win probability, and its final is scored to the right team.",
+        "On the Live Board, a live game's down and distance stay up through a timeout instead of going blank until the next snap.",
+        "Teams with two-word abbreviations, like Jacksonville State, now show theirs on the Live Board, and their plays are drawn on the game sheet's field."
+      ],
+      "through": "2026-12-10T13:12:09Z"
+    },
     {
       "from": "2026-11-29",
       "to": "2026-12-05",
