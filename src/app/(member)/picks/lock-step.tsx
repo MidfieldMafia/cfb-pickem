@@ -9,6 +9,7 @@ import type { SheetJson } from "@/lib/picks/json";
 import { countingGames, lockGameOf } from "@/lib/picks/progress";
 import type { ShownPick } from "@/lib/picks/use-pick-sheet";
 import { teamName } from "@/lib/slate/json";
+import { matchupWord } from "@/lib/slate/matchup";
 
 /** The underlined text button both walk pages use to move on without saving. */
 export const SKIP = "min-h-tap px-3 text-sm font-semibold underline underline-offset-4";
@@ -60,7 +61,7 @@ export function LockStep({
 
       <ul className="grid min-h-0 flex-1 auto-rows-[minmax(var(--spacing-tap),1fr)] grid-cols-2 gap-1.5 overflow-y-auto">
         {countingGames(sheet.games).map(({ game }) => {
-          const matchup = `${shortSchool(game.awayTeam)} at ${shortSchool(game.homeTeam)}`;
+          const matchup = `${shortSchool(game.awayTeam)} ${matchupWord(game.neutralSite)} ${shortSchool(game.homeTeam)}`;
           const shown = pick(game.id);
           if (shown?.state !== "saved") {
             return (

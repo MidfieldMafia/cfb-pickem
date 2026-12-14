@@ -24,6 +24,7 @@ import { isVoid, voidNote } from "@/lib/slate/json";
 
 import { GuessStep } from "./guess-step";
 import { LockStep } from "./lock-step";
+import { matchupWord } from "@/lib/slate/matchup";
 
 /** How long the hint line's "Saved" shows before the flow moves on. */
 const ADVANCE_DELAY_MS = 400;
@@ -416,7 +417,7 @@ export function PickFlow({
                 onPick={() => choose(game.awayTeamId)}
               />
               <div className="w-6 shrink-0 self-center text-center text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-                at
+                {matchupWord(game.neutralSite)}
               </div>
               <TeamTile
                 name={game.homeTeam}

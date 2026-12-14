@@ -39,6 +39,7 @@ function gameJson(id: number, away: string, home: string): GameJson {
     homeRank: null,
     kickoff: "2026-09-12T23:30:00.000Z",
     spread: null,
+    neutralSite: false,
   };
 }
 

@@ -14,6 +14,7 @@ import { consoleWeek, isPublished } from "@/lib/slate/slate";
 import { ActionForm } from "../action-form";
 import { remindAction } from "./actions";
 import { DeadlineCountdown } from "./deadline-countdown";
+import { isNeutralSite, matchupLine } from "@/lib/slate/matchup";
 
 const KINDS: Record<PickAudit["kind"], string> = {
   pick: "pick",
@@ -99,7 +100,7 @@ export default async function WhoHasntPicked({ searchParams }: { searchParams: P
   // the people it cannot reach are named here before anyone presses it.
   const plan = report ? reminderPlan(reminderSendersFromEnv(), report, devices) : null;
   const reached = plan ? plan.push.length : 0;
-  const gameName = new Map(slate.games.map((g) => [g.id, `${g.awayTeam} at ${g.homeTeam}`]));
+  const gameName = new Map(slate.games.map((g) => [g.id, matchupLine({ ...g, neutralSite: isNeutralSite(g.detail) })]));
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">

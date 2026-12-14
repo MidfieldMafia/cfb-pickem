@@ -16,6 +16,7 @@ import { consoleWeek, isPublished } from "@/lib/slate/slate";
 import { ActionForm } from "../../action-form";
 import { overrideLockAction, overrideTiebreakerAction } from "../actions";
 import { GamePickForm } from "./game-pick-form";
+import { matchupLine } from "@/lib/slate/matchup";
 
 export default async function MemberPicks({
   params,
@@ -99,7 +100,7 @@ export default async function MemberPicks({
               </div>
               {voided ? (
                 <p className="text-sm">
-                  {game.awayTeam} at {game.homeTeam}
+                  {matchupLine(game)}
                 </p>
               ) : (
                 <GamePickForm
@@ -107,6 +108,7 @@ export default async function MemberPicks({
                   away={{ id: game.awayTeamId, name: game.awayTeam, rank: game.awayRank }}
                   home={{ id: game.homeTeamId, name: game.homeTeam, rank: game.homeRank }}
                   picked={pickFor.get(game.id) ?? null}
+                  neutralSite={game.neutralSite}
                 />
               )}
             </li>
@@ -128,7 +130,7 @@ export default async function MemberPicks({
             <option value="">No Lock</option>
             {pickedGames.map(({ game }) => (
               <option key={game.id} value={game.id}>
-                {teamName(game, pickFor.get(game.id)!)} ({game.awayTeam} at {game.homeTeam})
+                {teamName(game, pickFor.get(game.id)!)} ({matchupLine(game)})
               </option>
             ))}
           </Select>

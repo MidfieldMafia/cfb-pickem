@@ -24,6 +24,7 @@ import {
   voidResultAction,
 } from "./actions";
 import { ActionForm } from "../action-form";
+import { matchupLine, matchupWord } from "@/lib/slate/matchup";
 
 function Team({ name, rank }: { name: string; rank: number | null }) {
   return (
@@ -157,7 +158,7 @@ export default async function ResultOverrides({ searchParams }: { searchParams: 
                       <TableCell className="whitespace-normal">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <Team name={game.awayTeam} rank={game.awayRank} />
-                          <span className="text-muted-foreground">at</span>
+                          <span className="text-muted-foreground">{matchupWord(game.neutralSite)}</span>
                           <Team name={game.homeTeam} rank={game.homeRank} />
                           {game.id === week.tiebreakerGameId ? (
                             <Badge variant="secondary">Tiebreaker</Badge>
@@ -259,7 +260,7 @@ const VOID = "inline-flex min-h-tap w-fit cursor-pointer items-center gap-1.5 fo
  */
 function OverrideCell({ row }: { row: GameView }) {
   const { game, result } = row;
-  const matchup = `${game.awayTeam} at ${game.homeTeam}`;
+  const matchup = matchupLine(game);
   return (
     // Both handles on one line, so a row of scores stays a row and not a
     // stack.

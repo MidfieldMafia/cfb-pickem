@@ -16,6 +16,7 @@
 import type { Game, Member, Week } from "@/db/schema";
 import type { CandidateGame } from "@/lib/cfbd/candidates";
 import { effectiveResult, type GameResult } from "@/lib/results/result";
+import { isNeutralSite } from "./matchup";
 import type { Slate } from "./slate";
 
 export interface GameJson {
@@ -29,6 +30,8 @@ export interface GameJson {
   /** ISO 8601. `LocalTime` takes the string as it stands. */
   kickoff: string;
   spread: string | null;
+  /** From the stored detail; false when the snapshot predates the flag. Says "vs" rather than "at" between the names. */
+  neutralSite: boolean;
 }
 
 /**
@@ -54,6 +57,7 @@ export function toGameJson(game: Game): GameJson {
     homeRank: game.homeRank,
     kickoff: game.kickoff.toISOString(),
     spread: game.spread,
+    neutralSite: isNeutralSite(game.detail),
   };
 }
 

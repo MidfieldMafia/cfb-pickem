@@ -4,6 +4,7 @@ import { Badge, Card, LocalTime } from "@saturday-slate/design-system";
 import type { RevealPick } from "@/lib/results/json";
 import type { BreakdownRow } from "@/lib/results/summary";
 import { isVoid, teamName, voidNote, type GameView } from "@/lib/slate/json";
+import { matchupLine } from "@/lib/slate/matchup";
 
 /** The team the member took, graded. Outline for a Game with nothing settled yet. */
 function PickChip({ view, pick }: { view: GameView; pick: RevealPick | null }) {
@@ -64,7 +65,7 @@ export function YourPicks({
                     is 204px against 195px of room at 390px wide, and a clipped
                     matchup is the one thing this row exists to say. */}
                 <p className="text-sm font-semibold">
-                  {game.game.awayTeam} at {game.game.homeTeam}
+                  {matchupLine(game.game)}
                 </p>
                 <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                   <span>{result.label}</span>

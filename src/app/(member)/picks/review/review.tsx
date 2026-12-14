@@ -17,6 +17,7 @@ import { firstOpenGame, lockGameOf, picksComplete, remainingLabel } from "@/lib/
 import { usePickSheet } from "@/lib/picks/use-pick-sheet";
 import { plural } from "@/lib/plural";
 import { isVoid, teamName, voidNote } from "@/lib/slate/json";
+import { matchupLine } from "@/lib/slate/matchup";
 
 /** The pick flow's Lock and Guess pages, opened on their own; both come back here. */
 const LOCK_PAGE = "/picks?step=lock";
@@ -137,7 +138,7 @@ export function Review({
   const firstOpen = firstOpenGame(sheet.games, picked);
   const groups = groupByKickoff(sheet.games);
   const tiebreakerLine = tiebreakerGame
-    ? `Combined final score, ${tiebreakerGame.awayTeam} at ${tiebreakerGame.homeTeam}`
+    ? `Combined final score, ${matchupLine(tiebreakerGame)}`
     : "Combined final score of the Tiebreaker Game";
 
   const pickRow = (view: SheetGameJson) => {
@@ -154,7 +155,7 @@ export function Review({
         )}
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="text-xs text-muted-foreground">
-            {game.awayTeam} at {game.homeTeam}
+            {matchupLine(game)}
             {game.id === sheet.tiebreakerGameId ? " · Tiebreaker" : ""}
             {voided ? ` · Void${why ? `: ${why}` : ""}` : ""}
           </span>
@@ -316,7 +317,7 @@ export function Review({
                           ? "That game is void, so no Lock counts this week"
                           : "That game is void and scores zero; choose another Lock"
                         : `${sheet.lockMultiplier}× points if they win`
-                    } · ${lockGame.awayTeam} at ${lockGame.homeTeam}`
+                    } · ${matchupLine(lockGame)}`
                   : `One pick counts ${sheet.lockMultiplier}× this week.`
               }
               onClick={() => router.push(LOCK_PAGE)}
