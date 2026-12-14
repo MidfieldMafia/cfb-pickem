@@ -1,0 +1,282 @@
+[
+  {
+    "home": "Tulsa",
+    "away": "Kennesaw State",
+    "date": "2026-12-15",
+    "title": "Salute to Veterans Bowl",
+    "officialTitle": "IS4S Salute to Veterans Bowl"
+  },
+  {
+    "home": "North Texas",
+    "away": "Buffalo",
+    "date": "2026-12-15",
+    "title": "Frisco Football Classic",
+    "officialTitle": "Frisco Football Classic"
+  },
+  {
+    "home": "Fresno State",
+    "away": "South Alabama",
+    "date": "2026-12-16",
+    "title": "San Juan Bowl",
+    "officialTitle": "TransPerfect San Juan Bowl"
+  },
+  {
+    "home": "Florida Atlantic",
+    "away": "UConn",
+    "date": "2026-12-18",
+    "title": "Boca Raton Bowl",
+    "officialTitle": "CURE Auto Insurance Boca Raton Bowl"
+  },
+  {
+    "home": "Alabama",
+    "away": "Cincinnati",
+    "date": "2026-12-18",
+    "title": "Gasparilla Bowl",
+    "officialTitle": "Union Home Mortgage Gasparilla Bowl"
+  },
+  {
+    "home": "BYU",
+    "away": "Indiana",
+    "date": "2026-12-18",
+    "title": "CFP First Round",
+    "officialTitle": "College Football Playoff First Round Game"
+  },
+  {
+    "home": "Tennessee",
+    "away": "Iowa",
+    "date": "2026-12-19",
+    "title": "CFP First Round",
+    "officialTitle": "College Football Playoff First Round Game"
+  },
+  {
+    "home": "Texas",
+    "away": "Boise State",
+    "date": "2026-12-19",
+    "title": "CFP First Round",
+    "officialTitle": "College Football Playoff First Round Game"
+  },
+  {
+    "home": "Miami",
+    "away": "Texas Tech",
+    "date": "2026-12-19",
+    "title": "CFP First Round",
+    "officialTitle": "College Football Playoff First Round Game"
+  },
+  {
+    "home": "Middle Tennessee",
+    "away": "App State",
+    "date": "2026-12-21",
+    "title": "Myrtle Beach Bowl",
+    "officialTitle": "Myrtle Beach Bowl"
+  },
+  {
+    "home": "Texas State",
+    "away": "Western Michigan",
+    "date": "2026-12-21",
+    "title": "Famous Idaho Potato Bowl",
+    "officialTitle": "Famous Idaho Potato Bowl"
+  },
+  {
+    "home": "Miami (OH)",
+    "away": "Delaware",
+    "date": "2026-12-22",
+    "title": "Puerto Rico Bowl",
+    "officialTitle": "Sanders Grossman Law Puerto Rico Bowl"
+  },
+  {
+    "home": "Georgia Southern",
+    "away": "Toledo",
+    "date": "2026-12-22",
+    "title": "Cure Bowl",
+    "officialTitle": "StaffDNA Cure Bowl"
+  },
+  {
+    "home": "Washington",
+    "away": "Arizona State",
+    "date": "2026-12-22",
+    "title": "Independence Bowl",
+    "officialTitle": "Radiance Technologies Independence Bowl"
+  },
+  {
+    "home": "Jacksonville State",
+    "away": "Louisiana",
+    "date": "2026-12-23",
+    "title": "New Orleans Bowl",
+    "officialTitle": "AWM New Orleans Bowl"
+  },
+  {
+    "home": "Air Force",
+    "away": "UTSA",
+    "date": "2026-12-23",
+    "title": "Armed Forces Bowl",
+    "officialTitle": "Lockheed Martin Armed Forces Bowl"
+  },
+  {
+    "home": "Oregon State",
+    "away": "Stanford",
+    "date": "2026-12-23",
+    "title": "Poinsettia Bowl",
+    "officialTitle": "San Diego County Credit Union Poinsettia Bowl"
+  },
+  {
+    "home": "New Mexico",
+    "away": "Liberty",
+    "date": "2026-12-23",
+    "title": "Frisco Bowl",
+    "officialTitle": "Frisco Bowl"
+  },
+  {
+    "home": "Tulane",
+    "away": "Wyoming",
+    "date": "2026-12-24",
+    "title": "New Mexico Bowl",
+    "officialTitle": "Isleta New Mexico Bowl"
+  },
+  {
+    "home": "UNLV",
+    "away": "San Diego State",
+    "date": "2026-12-24",
+    "title": "Hawaiʻi Bowl",
+    "officialTitle": "Sheraton Hawaiʻi Bowl"
+  },
+  {
+    "home": "Northwestern",
+    "away": "Virginia",
+    "date": "2026-12-26",
+    "title": "Pinstripe Bowl",
+    "officialTitle": "Bad Boy Mowers Pinstripe Bowl"
+  },
+  {
+    "home": "Pittsburgh",
+    "away": "James Madison",
+    "date": "2026-12-26",
+    "title": "Fenway Bowl",
+    "officialTitle": "Wasabi Fenway Bowl"
+  },
+  {
+    "home": "North Carolina",
+    "away": "Illinois",
+    "date": "2026-12-26",
+    "title": "Duke's Mayo Bowl",
+    "officialTitle": "Duke's Mayo Bowl"
+  },
+  {
+    "home": "Central Michigan",
+    "away": "Marshall",
+    "date": "2026-12-26",
+    "title": "68 Ventures Bowl",
+    "officialTitle": "68 Ventures Bowl"
+  },
+  {
+    "home": "UCF",
+    "away": "Minnesota",
+    "date": "2026-12-26",
+    "title": "Cactus Bowl",
+    "officialTitle": "Cactus Bowl"
+  },
+  {
+    "home": "Virginia Tech",
+    "away": "Army",
+    "date": "2026-12-28",
+    "title": "Military Bowl",
+    "officialTitle": "Freedom Mortgage Military Bowl"
+  },
+  {
+    "home": "Arizona",
+    "away": "Duke",
+    "date": "2026-12-28",
+    "title": "Holiday Bowl",
+    "officialTitle": "The Onion Holiday Bowl"
+  },
+  {
+    "home": "South Carolina",
+    "away": "East Carolina",
+    "date": "2026-12-29",
+    "title": "Birmingham Bowl",
+    "officialTitle": "JLab Birmingham Bowl"
+  },
+  {
+    "home": "Clemson",
+    "away": "Oklahoma State",
+    "date": "2026-12-29",
+    "title": "Pop-Tarts Bowl",
+    "officialTitle": "Pop-Tarts Bowl"
+  },
+  {
+    "home": "Oregon",
+    "away": "Houston",
+    "date": "2026-12-29",
+    "title": "Alamo Bowl",
+    "officialTitle": "Valero Alamo Bowl"
+  },
+  {
+    "home": "Auburn",
+    "away": "Louisville",
+    "date": "2026-12-30",
+    "title": "Gator Bowl",
+    "officialTitle": "TaxSlayer Gator Bowl"
+  },
+  {
+    "home": "Kentucky",
+    "away": "Penn State",
+    "date": "2026-12-30",
+    "title": "Music City Bowl",
+    "officialTitle": "Liberty Mutual Music City Bowl"
+  },
+  {
+    "home": "Nebraska",
+    "away": "Florida",
+    "date": "2026-12-31",
+    "title": "ReliaQuest Bowl",
+    "officialTitle": "ReliaQuest Bowl"
+  },
+  {
+    "home": "UCLA",
+    "away": "SMU",
+    "date": "2026-12-31",
+    "title": "Sun Bowl",
+    "officialTitle": "Old El Paso Sun Bowl"
+  },
+  {
+    "home": "Ole Miss",
+    "away": "USC",
+    "date": "2026-12-31",
+    "title": "Las Vegas Bowl",
+    "officialTitle": "Las Vegas Bowl"
+  },
+  {
+    "home": "Missouri",
+    "away": "Baylor",
+    "date": "2026-12-31",
+    "title": "Texas Bowl",
+    "officialTitle": "Kinder's Texas Bowl"
+  },
+  {
+    "home": "Wisconsin",
+    "away": "Oklahoma",
+    "date": "2027-01-02",
+    "title": "Citrus Bowl",
+    "officialTitle": "Ethos Citrus Bowl"
+  },
+  {
+    "home": "Louisiana Tech",
+    "away": "Memphis",
+    "date": "2027-01-02",
+    "title": "First Responder Bowl",
+    "officialTitle": "SERVPRO First Responder Bowl"
+  },
+  {
+    "home": "North Dakota State",
+    "away": "Ohio",
+    "date": "2027-01-02",
+    "title": "Arizona Bowl",
+    "officialTitle": "Snoop Dogg Arizona Bowl"
+  },
+  {
+    "home": "LSU",
+    "away": "Iowa State",
+    "date": "2027-01-02",
+    "title": "Liberty Bowl",
+    "officialTitle": "AutoZone Liberty Bowl"
+  }
+]
