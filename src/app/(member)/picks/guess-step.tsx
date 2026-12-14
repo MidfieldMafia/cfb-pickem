@@ -13,6 +13,7 @@ import type { ShownPick } from "@/lib/picks/use-pick-sheet";
 import { teamName } from "@/lib/slate/json";
 
 import { SKIP } from "./lock-step";
+import { matchupWord } from "@/lib/slate/matchup";
 
 function CardTeam({ team }: { team: string }) {
   return (
@@ -78,7 +79,7 @@ export function GuessStep({
           </Badge>
           <div className="flex items-center gap-4">
             <CardTeam team={game.awayTeam} />
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">at</span>
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">{matchupWord(game.neutralSite)}</span>
             <CardTeam team={game.homeTeam} />
           </div>
           <span className="text-xs text-muted-foreground">

@@ -35,6 +35,7 @@ import { gamePlaysPath, type LiveGameJson, type OwnPickJson } from "@/lib/week/j
 import { kickoffDay, kickoffLine, kickoffTime } from "@/lib/week/kickoff";
 
 import { FieldCard, useFieldPlayer } from "./field-card";
+import { matchupLine } from "@/lib/slate/matchup";
 
 /** How often an open sheet asks for a live game's plays: the ingest's own cadence on the stale gate (#269). */
 const PLAYS_POLL_MS = 30_000;
@@ -748,7 +749,7 @@ export function GameSheet({ game, onClose, ...props }: SheetProps & { game: Live
           <>
             <DrawerHeader className="sr-only">
               <DrawerTitle>
-                {game.game.awayTeam} at {game.game.homeTeam}
+                {matchupLine(game.game)}
               </DrawerTitle>
               <DrawerDescription>{game.result.label}</DrawerDescription>
             </DrawerHeader>

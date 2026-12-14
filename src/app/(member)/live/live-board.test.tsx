@@ -78,6 +78,7 @@ function game(result: GameResult, picks: RevealPick[] = []): LiveGameJson {
       homeRank: null,
       kickoff: "2026-09-12T23:30:00.000Z",
       spread: null,
+      neutralSite: false,
     },
     result,
     picks,

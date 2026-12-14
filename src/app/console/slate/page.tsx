@@ -24,6 +24,7 @@ import { CandidateCheckbox } from "./candidate-checkbox";
 import { DeadlineForm } from "./deadline-form";
 import { PublishButton } from "./publish-button";
 import { RefreshButton } from "./refresh-button";
+import { isNeutralSite, matchupLine, matchupWord } from "@/lib/slate/matchup";
 
 export default async function SlateBuilder({
   searchParams,
@@ -143,7 +144,7 @@ export default async function SlateBuilder({
                         // so the boxes say so rather than throwing when
                         // clicked.
                         disabled={slate.week.published}
-                        label={`${c.awayTeam} at ${c.homeTeam} on the slate`}
+                        label={`${matchupLine({ ...c, neutralSite: isNeutralSite(c.detail) })} on the slate`}
                       />
                     </form>
                   </TableCell>
@@ -151,7 +152,7 @@ export default async function SlateBuilder({
                     <div className="flex items-center gap-2 whitespace-nowrap">
                       <TeamLogo team={c.awayTeam} size={20} />
                       <TeamName name={c.awayTeam} rank={c.awayRank} />
-                      <span className="font-sans font-normal text-muted-foreground">at</span>
+                      <span className="font-sans font-normal text-muted-foreground">{matchupWord(isNeutralSite(c.detail))}</span>
                       <TeamLogo team={c.homeTeam} size={20} />
                       <TeamName name={c.homeTeam} rank={c.homeRank} />
                     </div>
@@ -190,7 +191,7 @@ export default async function SlateBuilder({
                 <h2>Week {weekNumber} slate</h2>
                 <p className="text-sm text-muted-foreground">
                   {plural(slateGames.length, "game")} ·{" "}
-                  {tiebreaker ? `Tiebreaker: ${tiebreaker.awayTeam} at ${tiebreaker.homeTeam}` : "flag a Tiebreaker Game"}
+                  {tiebreaker ? `Tiebreaker: ${matchupLine(tiebreaker)}` : "flag a Tiebreaker Game"}
                 </p>
               </div>
               {slate.week.published ? (
@@ -285,7 +286,7 @@ function SlateRow({
   const { game } = view;
   const voided = isVoid(view);
   const why = voidNote(view);
-  const matchup = `${game.awayTeam} at ${game.homeTeam}`;
+  const matchup = matchupLine(game);
   return (
     <li className={`space-y-2 p-3 ${voided ? "opacity-70" : ""}`}>
       <div className="flex items-center gap-2">
@@ -293,7 +294,7 @@ function SlateRow({
           <div className="flex items-center gap-1.5">
             <TeamLogo team={game.awayTeam} size={18} />
             <TeamName name={game.awayTeam} rank={game.awayRank} className="text-sm" />
-            <span className="text-sm text-muted-foreground">at</span>
+            <span className="text-sm text-muted-foreground">{matchupWord(game.neutralSite)}</span>
             <TeamLogo team={game.homeTeam} size={18} />
             <TeamName name={game.homeTeam} rank={game.homeRank} className="text-sm" />
             {voided ? <Badge variant="void">Void</Badge> : null}

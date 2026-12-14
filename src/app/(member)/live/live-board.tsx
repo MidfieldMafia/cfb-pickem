@@ -26,6 +26,7 @@ import { agoLabel, dueInLabel } from "@/lib/week/freshness";
 import { WEEK_STATE_PATH, type LiveGameJson, type WeekStateJson } from "@/lib/week/json";
 import { nextPollMs } from "@/lib/week/poll";
 import { usePoll } from "@/lib/use-poll";
+import { matchupLine } from "@/lib/slate/matchup";
 
 /**
  * Keeps the state fresh (`usePoll`): asks again after `nextPollMs` of the
@@ -346,7 +347,7 @@ function GameRow({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${game.awayTeam} at ${game.homeTeam}, details`}
+        aria-label={`${matchupLine(game)}, details`}
         className={`grid w-full grid-cols-[minmax(0,1fr)] gap-1.5 rounded-md border p-3 text-left ${
           final ? "border-border/50 bg-muted/30" : "border-border bg-card"
         }`}

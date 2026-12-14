@@ -40,6 +40,7 @@ export function sheetGame({ id, away, home, kickoff, result }: GameSpec): SheetG
       homeRank: null,
       kickoff: kickoff ?? "2026-09-12T16:00:00.000Z",
       spread: null,
+      neutralSite: false,
     },
     result: result ?? SCHEDULED,
     detail: null,

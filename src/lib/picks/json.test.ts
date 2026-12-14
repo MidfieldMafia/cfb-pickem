@@ -54,6 +54,7 @@ describe("toSheetJson", () => {
       homeRank: miami.homeRank,
       kickoff: miami.kickoff.toISOString(),
       spread: miami.spread,
+      neutralSite: false,
     });
     // Void is the result's word, not a field of its own on the Game.
     expect(first.game).not.toHaveProperty("void");

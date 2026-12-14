@@ -24,6 +24,7 @@ import { teamName } from "@/lib/slate/json";
 import { deadlinePassed, type Slate } from "@/lib/slate/slate";
 import { tiebreakerGuessError } from "./limits";
 import { DeadlinePassed, InvalidPick, pickSheet, publishedDeadline, type PickSheet } from "./picks";
+import { isNeutralSite, matchupLine } from "@/lib/slate/matchup";
 
 /** The one shape a change to a member's sheet takes. */
 export type PickEdit =
@@ -235,5 +236,5 @@ function ownGuess(db: Db, memberId: number, weekId: number) {
 /** A Lock reads as the team the member locked, so the audit log shows it without a join. */
 async function lockName(db: Db, memberId: number, game: Game): Promise<string> {
   const pick = await ownPick(db, memberId, game.id);
-  return pick ? teamName(game, pick.teamId) : `${game.awayTeam} at ${game.homeTeam}`;
+  return pick ? teamName(game, pick.teamId) : matchupLine({ ...game, neutralSite: isNeutralSite(game.detail) });
 }
