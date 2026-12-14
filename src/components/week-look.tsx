@@ -80,20 +80,19 @@ export function WeekLookBand({ className = "" }: { className?: string }) {
 }
 
 /**
- * What a game is billed as above the matchup while the Week wears a Look
- * (`billingOf`): a rivalry's name in Rivalry Week (#591), with "For the
+ * What a game is billed as above the matchup (`billingOf`): a rivalry's name in Rivalry Week (#591), with "For the
  * <trophy>" under it when the game has one, or a conference championship's
- * short title in Championship Week (#615), which never has a trophy line. On
+ * short title in Championship Week (#615), which never has a trophy line, or a
+ * bowl's short name in any week, which needs no Look and has no trophy line. On
  * Picks it is ruled above and below with the rust double rule; on the game
  * sheet it is the headline, larger and unruled. A title too long for a phone
- * wraps balanced. Nothing renders for a game the Look does not bill, or while
- * the Look is off.
+ * wraps balanced. Nothing renders for a game nothing bills.
  */
 export function RivalryTitle({
   game,
   variant,
 }: {
-  game: { awayTeam: string; homeTeam: string };
+  game: { awayTeam: string; homeTeam: string; kickoff: string };
   variant: "picks" | "sheet";
 }) {
   const billing = billingOf(useWeekLook(), game);

@@ -70,10 +70,10 @@ describe("LaunchLookStrips", () => {
 
 describe("RivalryTitle", () => {
   const eggBowl = { awayTeam: "Mississippi State", homeTeam: "Ole Miss" };
-  const inLook = (look: WeekLook | null, game: { awayTeam: string; homeTeam: string }, variant: "picks" | "sheet") =>
+  const inLook = (look: WeekLook | null, game: { awayTeam: string; homeTeam: string; kickoff?: string }, variant: "picks" | "sheet") =>
     render(
       <WeekLookProvider look={look}>
-        <RivalryTitle game={game} variant={variant} />
+        <RivalryTitle game={{ kickoff: "2026-11-28T17:00:00.000Z", ...game }} variant={variant} />
       </WeekLookProvider>,
     ).container;
 
@@ -126,6 +126,16 @@ describe("RivalryTitle", () => {
     expect(bigTen.querySelector("svg")).toBeNull();
     cleanup();
     expect(inLook("rivalry", eggBowl, "sheet").textContent).toContain("For the Golden Egg");
+  });
+
+  test("bills a bowl game by its short name with no Look, on Picks and the game sheet", () => {
+    const gasparilla = { awayTeam: "Cincinnati", homeTeam: "Alabama", kickoff: "2026-12-18T18:30:00.000Z" };
+    const picks = inLook(null, gasparilla, "picks");
+    expect(picks.textContent).toBe("Gasparilla Bowl");
+    expect(picks.firstElementChild?.className).toContain("border-double");
+    expect(picks.querySelector("svg")).toBeNull();
+    cleanup();
+    expect(inLook(null, gasparilla, "sheet").textContent).toBe("Gasparilla Bowl");
   });
 
   test("balances a long title that wraps on a phone", () => {
