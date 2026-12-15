@@ -8,7 +8,7 @@
 import { hourIn } from "@/lib/intl-time";
 import type { GameDetail, SkyIcon, TeamDetail, Weather } from "@/lib/detail";
 import type { RainChanceSource } from "@/lib/weather/open-meteo";
-import { rankLookup } from "./rankings";
+import { teamRanks } from "./rankings";
 import type { CfbdBettingGame, CfbdClient, CfbdGame, CfbdGameWeather, CfbdVenue, WeekQuery } from "./types";
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -213,7 +213,7 @@ export async function weekDetails(
       rainRead,
     ]);
 
-  const ranks = rankLookup(pollWeeks, query.week);
+  const ranks = teamRanks(pollWeeks, query);
   const bookSpreads = bookLines(betting);
   const totals = bookTotals(betting);
   const lines = new Map(Array.from(bookSpreads, ([id, line]) => [id, line.formatted]));
