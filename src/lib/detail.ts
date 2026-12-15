@@ -35,7 +35,7 @@ export interface Weather {
 
 /** One team's form going into a game. */
 export interface TeamDetail {
-  /** AP rank, null when unranked. From /rankings. */
+  /** Playoff seed in the postseason, else the committee's rank, else the AP's; null when unranked. See `teamRanks`. */
   rank: number | null;
   /** Display form, e.g. "2–0" with an en dash. From /records. */
   record: string;

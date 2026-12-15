@@ -7,7 +7,8 @@
  */
 import { describe, expect, test } from "vitest";
 import type { CfbdPollRank, CfbdPollWeek } from "./types";
-import { rankLookup } from "./rankings";
+import { rankLookup, teamRanks } from "./rankings";
+import seeds from "@/data/playoff-seeds.json";
 import rankings2026 from "./fixtures/2026-week-2/rankings.json";
 
 const RECORDED = rankings2026 as CfbdPollWeek[];
@@ -106,5 +107,52 @@ describe("choosing among poll weeks", () => {
 
   test("no poll weeks at all is an empty lookup, not a throw", () => {
     expect(rankLookup([], 2).size).toBe(0);
+  });
+});
+
+describe("the Playoff committee's rankings", () => {
+  const CFP = "Playoff Committee Rankings";
+  const weeks = [
+    pollWeek(9, { "AP Top 25": [[1, 4]] }),
+    pollWeek(10, { "Coaches Poll": [[1, 6]], "AP Top 25": [[1, 5]], [CFP]: [[1, 7]] }),
+    pollWeek(11, { "AP Top 25": [[1, 2]] }),
+  ];
+
+  test("win over the AP poll from the first week they exist, and not before", () => {
+    expect(rankLookup(weeks, 10).get(1)).toBe(7);
+    expect(rankLookup(weeks, 9).get(1)).toBe(4);
+  });
+
+  test("stand until the next ones are out, rather than giving way to a newer AP poll", () => {
+    expect(rankLookup(weeks, 11).get(1)).toBe(7);
+  });
+});
+
+describe("Playoff seeds", () => {
+  const BOISE_STATE = 68;
+  const BYU = 252;
+  const USC = 30;
+  // The committee's final 2026 rankings had USC 12th and Boise State, seeded 12th as a champion, unranked.
+  const final = [pollWeek(15, { "AP Top 25": [[BYU, 10], [BOISE_STATE, 21]], "Playoff Committee Rankings": [[BYU, 8], [USC, 12]] })];
+
+  test("a seeded team shows its seed, and the rest keep the committee's rank", () => {
+    const ranks = teamRanks(final, { year: 2026, week: 15 });
+
+    expect(ranks.get(BOISE_STATE)).toBe(12);
+    expect(ranks.get(BYU)).toBe(8);
+    expect(ranks.get(USC)).toBe(12);
+  });
+
+  test("apply only in the postseason, and only to their own season", () => {
+    expect(teamRanks(final, { year: 2026, week: 14 }).has(BOISE_STATE)).toBe(false);
+    expect(teamRanks(final, { year: 2027, week: 15 }).has(BOISE_STATE)).toBe(false);
+  });
+
+  test("each season seeds twelve different teams, 1 to 12", () => {
+    for (const season of new Set(seeds.map((s) => s.season))) {
+      const own = seeds.filter((s) => s.season === season);
+      expect(own.map((s) => s.seed)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      expect(new Set(own.map((s) => s.teamId)).size).toBe(12);
+    }
   });
 });
