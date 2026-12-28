@@ -4,7 +4,7 @@
  * group, season and title (`championSheetViews`, #640), so each title's shows
  * once on any device, in the shape of `@/lib/tours/dismissals`: the Regular
  * Season Champion's once Week 13 is settled, the Postseason Champion's once
- * Week 18 is.
+ * Week 19 is.
  */
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";

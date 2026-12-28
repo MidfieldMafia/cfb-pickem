@@ -25,7 +25,7 @@ import { championSheetSeenAction } from "./actions";
  * each screen puts its `WeekLookBand` under its own header. A champion's
  * celebration sheet (#592) opens here too, on whichever member screen is
  * opened first once Week 13 is settled for the Regular Season Champion, and
- * once Week 18 is for the Postseason Champion (#640), until each is seen.
+ * once Week 19 is for the Postseason Champion (#640), until each is seen.
  *
  * `requireMember` is cached per request, so the page underneath pays for the
  * session once, not twice.

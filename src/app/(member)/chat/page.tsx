@@ -53,7 +53,7 @@ export default async function Chat() {
         />
       </div>
       <WeekLookBand />
-      {/* From Week 13 settling until Championship Week's slate is published, the Regular Season Champion is pinned above the thread (#589, #611); from Week 18 settling, the Postseason Champion (#640). */}
+      {/* From Week 13 settling until Championship Week's slate is published, the Regular Season Champion is pinned above the thread (#589, #611); from Week 19 settling, the Postseason Champion (#640). */}
       {pinned ? (
         <div className="shrink-0 px-4 pt-3">
           <ChampionBanner champion={pinned} />

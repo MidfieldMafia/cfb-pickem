@@ -35,8 +35,8 @@ export interface Slate {
 }
 
 /**
- * The last week a season can reach: the Postseason's last, Week 18 (#621).
- * Weeks 15 to 18 read CFBD's postseason by their dates (`cfbdWeekOf`).
+ * The last week a season can reach: the Postseason's last, Week 19 (#621).
+ * Weeks 15 to 19 read CFBD's postseason by their dates (`cfbdWeekOf`).
  */
 export const MAX_WEEK_NUMBER = POSTSEASON_FINAL_WEEK;
 

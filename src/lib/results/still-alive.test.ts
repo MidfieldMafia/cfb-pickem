@@ -101,28 +101,28 @@ describe("beforeWeekKickoff", () => {
   const slate = (weekNumber: number, games: Game[]) => ({ week: { weekNumber }, games });
 
   test("is true on the board's last Week while every game is yet to kick off", () => {
-    expect(beforeWeekKickoff(slate(18, [game("2027-01-26T00:30:00Z")]), 18, now)).toBe(true);
+    expect(beforeWeekKickoff(slate(19, [game("2027-01-26T00:30:00Z")]), 19, now)).toBe(true);
     expect(beforeWeekKickoff(slate(13, [game("2027-01-25T17:00:00Z"), game("2027-01-26T17:00:00Z")]), 13, now)).toBe(true);
   });
 
   test("is false once any game has kicked off", () => {
-    expect(beforeWeekKickoff(slate(18, [game("2027-01-25T14:59:00Z"), game("2027-01-26T17:00:00Z")]), 18, now)).toBe(false);
+    expect(beforeWeekKickoff(slate(19, [game("2027-01-25T14:59:00Z"), game("2027-01-26T17:00:00Z")]), 19, now)).toBe(false);
   });
 
   test("is false in any Week but the one asked for, and with no published Slate", () => {
-    expect(beforeWeekKickoff(slate(13, [game("2027-01-26T00:30:00Z")]), 18, now)).toBe(false);
-    expect(beforeWeekKickoff(slate(17, [game("2027-01-26T00:30:00Z")]), 18, now)).toBe(false);
-    expect(beforeWeekKickoff(null, 18, now)).toBe(false);
+    expect(beforeWeekKickoff(slate(13, [game("2027-01-26T00:30:00Z")]), 19, now)).toBe(false);
+    expect(beforeWeekKickoff(slate(18, [game("2027-01-26T00:30:00Z")]), 19, now)).toBe(false);
+    expect(beforeWeekKickoff(null, 19, now)).toBe(false);
   });
 
   test("ignores a Void game, and is false when a game is under way ahead of its kickoff time", () => {
-    expect(beforeWeekKickoff(slate(18, [game("2027-01-25T14:00:00Z", { void: true }), game("2027-01-26T00:30:00Z")]), 18, now)).toBe(true);
+    expect(beforeWeekKickoff(slate(19, [game("2027-01-25T14:00:00Z", { void: true }), game("2027-01-26T00:30:00Z")]), 19, now)).toBe(true);
     const underWay = game("2027-01-26T00:30:00Z", { status: "in_progress", homeScore: 0, awayScore: 0 });
-    expect(beforeWeekKickoff(slate(18, [underWay]), 18, now)).toBe(false);
+    expect(beforeWeekKickoff(slate(19, [underWay]), 19, now)).toBe(false);
   });
 
   test("is false for a Slate with no games", () => {
-    expect(beforeWeekKickoff(slate(18, []), 18, now)).toBe(false);
+    expect(beforeWeekKickoff(slate(19, []), 19, now)).toBe(false);
   });
 });
 
@@ -139,31 +139,31 @@ describe("boardStillAlive", () => {
     liveFeed: null,
   } as Game;
   const kickedOff = { ...scheduled, kickoff: new Date("2027-01-25T14:00:00Z") } as Game;
-  // The Postseason board through Week 17, and the national championship's Week 18 before kickoff.
+  // The Postseason board through Week 18, and the national championship's Week 19 before kickoff.
   const postseason = [row(1, 300), row(2, 250), row(3, 180), row(4, 100), row(5, 90)];
   const season = [row(1, 900), row(2, 880), row(3, 400), row(4, 300), row(5, 200)];
-  const week18 = { week: { weekNumber: 18 }, scores: postseason.map((r) => score(r.member.id, 110)) };
+  const week19 = { week: { weekNumber: 19 }, scores: postseason.map((r) => score(r.member.id, 110)) };
   const week13 = { week: { weekNumber: 13 }, scores: season.map((r) => score(r.member.id, 110)) };
-  const played = [week13, week18];
+  const played = [week13, week19];
 
   test("marks the Postseason board before the national championship's Week kicks off", () => {
-    const slate = { week: { weekNumber: 18 }, games: [scheduled] };
+    const slate = { week: { weekNumber: 19 }, games: [scheduled] };
     expect(boardStillAlive("postseason", postseason, played, slate, now)).toEqual({ alive: [1, 2], clinched: false });
   });
 
   test("never marks the Season board, even on its own last Week before kickoff", () => {
     expect(boardStillAlive("season", season, played, { week: { weekNumber: 13 }, games: [scheduled] }, now)).toBeNull();
-    expect(boardStillAlive("season", season, played, { week: { weekNumber: 18 }, games: [scheduled] }, now)).toBeNull();
+    expect(boardStillAlive("season", season, played, { week: { weekNumber: 19 }, games: [scheduled] }, now)).toBeNull();
   });
 
   test("no mark on a Week's own standings, once the last Week kicks off, or before it is played", () => {
-    expect(boardStillAlive(null, postseason, played, { week: { weekNumber: 18 }, games: [scheduled] }, now)).toBeNull();
-    expect(boardStillAlive("postseason", postseason, played, { week: { weekNumber: 18 }, games: [kickedOff] }, now)).toBeNull();
-    expect(boardStillAlive("postseason", postseason, [week13], { week: { weekNumber: 18 }, games: [scheduled] }, now)).toBeNull();
+    expect(boardStillAlive(null, postseason, played, { week: { weekNumber: 19 }, games: [scheduled] }, now)).toBeNull();
+    expect(boardStillAlive("postseason", postseason, played, { week: { weekNumber: 19 }, games: [kickedOff] }, now)).toBeNull();
+    expect(boardStillAlive("postseason", postseason, [week13], { week: { weekNumber: 19 }, games: [scheduled] }, now)).toBeNull();
   });
 
   test("no mark before an earlier Postseason Week's kickoff", () => {
-    const week17 = { week: { weekNumber: 17 }, scores: week18.scores };
-    expect(boardStillAlive("postseason", postseason, [week13, week17], { week: { weekNumber: 17 }, games: [scheduled] }, now)).toBeNull();
+    const week18 = { week: { weekNumber: 18 }, scores: week19.scores };
+    expect(boardStillAlive("postseason", postseason, [week13, week18], { week: { weekNumber: 18 }, games: [scheduled] }, now)).toBeNull();
   });
 });

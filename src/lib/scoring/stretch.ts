@@ -12,11 +12,11 @@
 export const REGULAR_SEASON_FINAL_WEEK = 13;
 
 /**
- * The last Postseason Week: Week 18, the CFP National Championship's own
- * Week, on #608's calendar (Weeks 14 to 18). Like Week 13, nothing in the data
+ * The last Postseason Week: Week 19, the CFP National Championship's own
+ * Week, on `cfbdWeekOf`'s calendar. Like Week 13, nothing in the data
  * marks it, so the board that ends there reads it from here.
  */
-export const POSTSEASON_FINAL_WEEK = 18;
+export const POSTSEASON_FINAL_WEEK = 19;
 
 /** Which board a Week counts on: `season` through Week 13, `postseason` after it. */
 export type Stretch = "season" | "postseason";

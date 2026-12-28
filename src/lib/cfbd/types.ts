@@ -317,7 +317,7 @@ export interface CfbdRosterPlayer {
 
 /**
  * One app Week of a season. `week` is the app's Week number, not CFBD's: the
- * live client maps it (`cfbdWeekOf`), so Weeks 15 to 18 read CFBD's postseason.
+ * live client maps it (`cfbdWeekOf`), so Weeks 15 to 19 read CFBD's postseason.
  */
 export interface WeekQuery {
   year: number;
