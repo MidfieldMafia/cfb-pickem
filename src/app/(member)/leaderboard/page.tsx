@@ -53,7 +53,7 @@ import { WeeklyScoreList } from "./weekly-score";
  * champion's row wears the Trophy. The card's ✕ hides it from that member for
  * the season, on every device (#616); the Trophy stays.
  *
- * Once Week 18 is settled the Postseason board does the same for the
+ * Once Week 19 is settled the Postseason board does the same for the
  * Postseason Champion (#640): the same card, titled for the Postseason, its
  * own ✕, and the Trophy on the Postseason board.
  *

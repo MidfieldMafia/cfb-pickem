@@ -29,11 +29,11 @@ describe("the Regular Season Champion's banner", () => {
 });
 
 describe("the Postseason Champion's banner", () => {
-  test("shows once Week 18 has settled, and stays through the offseason", () => {
-    expect(pinned(REGULAR, POSTSEASON, [13, 14, 15, 16, 17, 18])).toBe("postseason");
+  test("shows once Week 19 has settled, and stays through the offseason", () => {
+    expect(pinned(REGULAR, POSTSEASON, [13, 14, 15, 16, 17, 18, 19])).toBe("postseason");
   });
 
   test("is the one shown even in a season with nothing published past Week 13", () => {
-    expect(pinned(REGULAR, POSTSEASON, [13, 18])).toBe("postseason");
+    expect(pinned(REGULAR, POSTSEASON, [13, 19])).toBe("postseason");
   });
 });

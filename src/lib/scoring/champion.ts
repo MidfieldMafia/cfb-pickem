@@ -33,7 +33,7 @@ export function regularSeasonChampions(season: SeasonResult, members: readonly C
 /**
  * The Postseason Champion (GLOSSARY.md): `regularSeasonChampions`' sibling
  * over the Postseason board, which counts only the Weeks after Week 13, from
- * zero. Empty until Week 18, the national championship's Week, is settled.
+ * zero. Empty until Week 19, the national championship's Week, is settled.
  * The same tiebreaks, co-champions and rule that only a member still in the
  * group can hold it.
  */

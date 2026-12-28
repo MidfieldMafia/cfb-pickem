@@ -7,7 +7,7 @@ import { REGULAR_SEASON_FINAL_WEEK } from "@/lib/scoring";
  * - The Regular Season Champion's from Week 13 settling until Championship
  *   Week's slate is published, then gone for everyone for the rest of the
  *   season. The title's home after that is the Season board.
- * - The Postseason Champion's from Week 18 settling for the rest of the
+ * - The Postseason Champion's from Week 19 settling for the rest of the
  *   season: no Week follows to unpin it, and the next season's first Week
  *   starts a season with no champion yet.
  *

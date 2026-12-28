@@ -440,7 +440,7 @@ describe("the Regular Season Champion", () => {
 describe("the Postseason Champion", () => {
   /** The fixture's Week as the national championship's Week, so the Postseason board crowns its champion. */
   async function asWeek18(db: Db, weekId: number) {
-    await db.update(weeks).set({ weekNumber: 18 }).where(eq(weeks.id, weekId));
+    await db.update(weeks).set({ weekNumber: 19 }).where(eq(weeks.id, weekId));
   }
 
   const crowned = (season: Awaited<ReturnType<typeof seasonForFamily>>) =>
@@ -451,7 +451,7 @@ describe("the Postseason Champion", () => {
       corrected: season.postseasonChampion.corrected,
     };
 
-  test("is nobody while a Week 18 game is still to play, and the Postseason leader once it is settled", async () => {
+  test("is nobody while a Week 19 game is still to play, and the Postseason leader once it is settled", async () => {
     const { db, week, ingest } = await setup();
     await asWeek18(db, week.id);
     await ingest(feedWith({ [OKLAHOMA_AT_MICHIGAN]: [24, 27] }), SATURDAY_EVENING);

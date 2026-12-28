@@ -6,7 +6,7 @@ import type { WeekQuery } from "./types";
  *
  * Weeks 1 to 14 are CFBD's `regular` week of the same number; Week 14 is
  * Championship Week. CFBD files every FBS bowl and CFP game as `postseason`
- * week 1, Dec 12 to Jan 28, so Weeks 15 to 18 all ask for that one week and
+ * week 1, Dec 12 to Jan 28, so Weeks 15 to 19 all ask for that one week and
  * each keeps only the games kicking off inside its own dates. Army–Navy is
  * `regular` week 15, which no app Week asks for, so it is never a candidate.
  */
@@ -29,7 +29,9 @@ export interface CfbdWeek {
 
 /**
  * Each postseason Week's first and last day, Eastern, both inclusive: Sat–Fri
- * like other Weeks, stretched so each CFP round sits in its own Week (#608).
+ * like other Weeks, stretched so each CFP round sits in its own Week (#608),
+ * with the bowls before the Quarterfinals in a Week of their own: 2026's Week
+ * 16 Slate was published with games through Sat Dec 26 only.
  * Kept by hand, since nothing in CFBD's data says where one Week ends: a new
  * season adds its row here before its Week 15 Slate is built.
  *
@@ -41,15 +43,17 @@ export interface CfbdWeek {
 const POSTSEASON_DAYS: Record<number, Record<number, readonly [string, string]>> = {
   2025: {
     15: ["2025-12-13", "2025-12-20"],
-    16: ["2025-12-21", "2026-01-03"],
-    17: ["2026-01-04", "2026-01-10"],
-    18: ["2026-01-11", "2026-01-20"],
+    16: ["2025-12-21", "2025-12-27"],
+    17: ["2025-12-28", "2026-01-03"],
+    18: ["2026-01-04", "2026-01-10"],
+    19: ["2026-01-11", "2026-01-20"],
   },
   2026: {
     15: ["2026-12-12", "2026-12-19"],
-    16: ["2026-12-20", "2027-01-02"],
-    17: ["2027-01-03", "2027-01-16"],
-    18: ["2027-01-17", "2027-01-28"],
+    16: ["2026-12-20", "2026-12-26"],
+    17: ["2026-12-27", "2027-01-02"],
+    18: ["2027-01-03", "2027-01-16"],
+    19: ["2027-01-17", "2027-01-28"],
   },
 };
 

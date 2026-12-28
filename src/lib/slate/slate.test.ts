@@ -274,17 +274,17 @@ describe("slate builder", () => {
 });
 
 describe("which Weeks exist", () => {
-  test("the postseason runs to Week 18, the National Championship's (#621)", async () => {
+  test("the postseason runs to Week 19, the National Championship's (#621)", async () => {
     const { db, jonah } = await setup();
 
     expect((await openWeek(db, jonah, 15)).weekNumber).toBe(15);
-    expect((await openWeek(db, jonah, 18)).weekNumber).toBe(18);
-    await expect(openWeek(db, jonah, 19)).rejects.toThrow("Week must be between 1 and 18.");
+    expect((await openWeek(db, jonah, 19)).weekNumber).toBe(19);
+    await expect(openWeek(db, jonah, 20)).rejects.toThrow("Week must be between 1 and 19.");
   });
 
-  test("a screen asked for Week 18 opens it, and one asked for Week 19 falls back to its default", () => {
-    expect(weekParam("18")).toBe(18);
-    expect(weekParam("19")).toBeUndefined();
+  test("a screen asked for Week 19 opens it, and one asked for Week 20 falls back to its default", () => {
+    expect(weekParam("19")).toBe(19);
+    expect(weekParam("20")).toBeUndefined();
   });
 });
 

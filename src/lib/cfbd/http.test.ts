@@ -205,7 +205,7 @@ describe("the response", () => {
 
 /**
  * An app Week past 14 is not CFBD's week of that number (#621, #608): CFBD
- * files every bowl and CFP game as `postseason` week 1, so Weeks 15 to 18 ask
+ * files every bowl and CFP game as `postseason` week 1, so Weeks 15 to 19 ask
  * for that one week and keep only the games inside their own dates.
  */
 describe("the postseason Weeks", () => {
@@ -215,9 +215,11 @@ describe("the postseason Weeks", () => {
     bowl(1, "2026-12-15T23:00:00.000Z"), // Tue Dec 15, Salute to Veterans: Week 15
     bowl(2, "2026-12-20T01:00:00.000Z"), // Sat Dec 19, 8 p.m. ET, CFP First Round: still Week 15
     bowl(3, "2026-12-21T19:00:00.000Z"), // Mon Dec 21: Week 16
-    bowl(4, "2027-01-03T00:30:00.000Z"), // Sat Jan 2, 7:30 p.m. ET: still Week 16
-    bowl(5, "2027-01-15T00:30:00.000Z"), // Thu Jan 14, Orange Bowl semifinal: Week 17
-    bowl(6, "2027-01-26T00:30:00.000Z"), // Mon Jan 25, National Championship: Week 18
+    bowl(7, "2026-12-27T03:30:00.000Z"), // Sat Dec 26, 10:30 p.m. ET: still Week 16
+    bowl(8, "2026-12-28T19:00:00.000Z"), // Mon Dec 28: Week 17
+    bowl(4, "2027-01-03T00:30:00.000Z"), // Sat Jan 2, 7:30 p.m. ET: still Week 17
+    bowl(5, "2027-01-15T00:30:00.000Z"), // Thu Jan 14, Orange Bowl semifinal: Week 18
+    bowl(6, "2027-01-26T00:30:00.000Z"), // Mon Jan 25, National Championship: Week 19
   ];
 
   test("Week 14 is still CFBD's regular week 14: Championship Week", async () => {
@@ -235,14 +237,15 @@ describe("the postseason Weeks", () => {
     expect(games.map((g) => g.id)).toEqual([1, 2]);
   });
 
-  test("Weeks 16, 17 and 18 each keep only their own games", async () => {
+  test("Weeks 16 to 19 each keep only their own games", async () => {
     const fetch = spyFetch(POSTSEASON);
     const client = httpCfbd("secret", fetch.impl);
 
     const ids = async (week: number) => (await client.games({ year: 2026, week })).map((g) => g.id);
-    expect(await ids(16)).toEqual([3, 4]);
-    expect(await ids(17)).toEqual([5]);
-    expect(await ids(18)).toEqual([6]);
+    expect(await ids(16)).toEqual([3, 7]);
+    expect(await ids(17)).toEqual([8, 4]);
+    expect(await ids(18)).toEqual([5]);
+    expect(await ids(19)).toEqual([6]);
   });
 
   test("Army–Navy is never a candidate: it is regular week 15, which no app Week asks for", async () => {
@@ -266,7 +269,7 @@ describe("the postseason Weeks", () => {
   test("every other week-scoped call for a postseason Week asks for postseason week 1", async () => {
     const fetch = spyFetch();
     const client = httpCfbd("secret", fetch.impl);
-    const week = { year: 2026, week: 18 };
+    const week = { year: 2026, week: 19 };
 
     await client.lines(week);
     await client.media(week);
@@ -294,7 +297,7 @@ describe("the postseason Weeks", () => {
         { id: 6, startDate: "2027-01-26T00:30:00.000Z", startTime: "2027-01-26T00:30:00.000Z" },
       ]).impl,
     );
-    const week = { year: 2026, week: 18 };
+    const week = { year: 2026, week: 19 };
 
     expect((await client.lines(week)).map((g) => g.id)).toEqual([6]);
     expect((await client.media(week)).map((g) => g.id)).toEqual([6]);

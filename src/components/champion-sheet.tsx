@@ -16,7 +16,7 @@ const noSubscription = () => () => {};
 /**
  * A champion's celebration sheet (#592, design B of #587, "the program page",
  * larger): a bottom sheet the `(member)` layout mounts once Week 13 is settled
- * for the Regular Season Champion, and once Week 18 is for the Postseason
+ * for the Regular Season Champion, and once Week 19 is for the Postseason
  * Champion (#640), for every member who has not seen that title's. Closing it
  * any way — Close, the scrim, Escape, See the Leaderboard — fires `onSeen`
  * once, which records it for this group and season.

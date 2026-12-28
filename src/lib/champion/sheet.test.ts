@@ -106,8 +106,8 @@ describe("the sheet", () => {
 });
 
 describe("the Postseason Champion's sheet", () => {
-  test("opens once Week 18 is settled, as the Postseason's", async () => {
-    const { db, jonah, grandma, family } = await crowned({ weekNumber: 18 });
+  test("opens once Week 19 is settled, as the Postseason's", async () => {
+    const { db, jonah, grandma, family } = await crowned({ weekNumber: 19 });
     expect(names(await championSheet(db, grandma.id, family.id, SUNDAY))).toEqual({
       title: "postseason",
       names: ["Grandma"],
@@ -117,13 +117,13 @@ describe("the Postseason Champion's sheet", () => {
     expect((await championSheet(db, jonah.id, family.id, SUNDAY))?.title).toBe("postseason");
   });
 
-  test("is nothing while a Week 18 game is still to play", async () => {
-    const { db, grandma, family } = await crowned({ settled: false, weekNumber: 18 });
+  test("is nothing while a Week 19 game is still to play", async () => {
+    const { db, grandma, family } = await crowned({ settled: false, weekNumber: 19 });
     expect(await championSheet(db, grandma.id, family.id, SUNDAY)).toBeNull();
   });
 
   test("still opens for a member who has seen the Regular Season Champion's, then once only", async () => {
-    const { db, grandma, family, week } = await crowned({ weekNumber: 18 });
+    const { db, grandma, family, week } = await crowned({ weekNumber: 19 });
     await db
       .insert(championSheetViews)
       .values({ memberId: grandma.id, groupId: family.id, seasonId: week.seasonId, title: "season", asChampion: true, seenAt: SUNDAY });
@@ -135,7 +135,7 @@ describe("the Postseason Champion's sheet", () => {
   });
 
   test("seeing it from the action records the Postseason's only", async () => {
-    const { db, grandma, family } = await crowned({ weekNumber: 18 });
+    const { db, grandma, family } = await crowned({ weekNumber: 19 });
     await seenFromAction({ db, requireMember: async () => grandma, now: () => SUNDAY }, family.id, "postseason");
     expect((await db.select().from(championSheetViews)).map((r) => r.title)).toEqual(["postseason"]);
     // No Regular Season Champion here, so seeing the Regular Season's sheet writes nothing.

@@ -221,7 +221,7 @@ export interface SeasonResult {
   postseasonOpen: boolean;
   /** The Regular Season Champion: null until Week 13 is settled. */
   champion: Champion | null;
-  /** The Postseason Champion: null until Week 18 is settled. */
+  /** The Postseason Champion: null until Week 19 is settled. */
   postseasonChampion: Champion | null;
 }
 

@@ -131,7 +131,7 @@ export interface LeaderboardRow {
 /**
  * Which title a champion holds: `season` is the Regular Season Champion,
  * crowned on the Season board once Week 13 is settled, and `postseason` the
- * Postseason Champion, on the Postseason board once Week 18 is (GLOSSARY.md).
+ * Postseason Champion, on the Postseason board once Week 19 is (GLOSSARY.md).
  * Named after the board each is crowned on (`Stretch`).
  */
 export type ChampionTitle = (typeof championTitles)[number];
