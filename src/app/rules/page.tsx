@@ -161,7 +161,7 @@ const GOOD_TO_KNOW = [
   },
   {
     title: "Canceled games",
-    body: "A canceled or postponed game counts for no one. A Lock on it drops, and you can move it before the Deadline.",
+    body: "A postponed game still counts once it’s played, at its new time. A canceled game counts for no one: a Lock on it drops, and you can move it before the Deadline.",
   },
   {
     title: "More than one group",

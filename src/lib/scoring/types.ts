@@ -72,7 +72,7 @@ export interface Game {
   homeScore: number | null;
   awayScore: number | null;
   status: GameStatus;
-  /** Canceled or postponed after publish: scores 0 for everyone, drops any Lock on it. */
+  /** Canceled after publish: scores 0 for everyone, drops any Lock on it. A postponed game is not void. */
   void: boolean;
 }
 

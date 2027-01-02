@@ -531,8 +531,9 @@ export function clearOverride(db: Db, actor: Commissioner, gameId: number, now: 
 }
 
 /**
- * Void: canceled or postponed after publish. Scores zero for everyone; stays
- * on the slate with the note. Logged.
+ * Void: canceled after publish. Scores zero for everyone; stays on the slate
+ * with the note. Logged. A postponed game is not voided: it stays pending and
+ * scores once the feed finals it at its new kickoff.
  *
  * A Lock sitting on the game becomes a Dropped Lock: the row stays, the
  * scoring engine stops counting it (`LockResult.dropped`), and the screens

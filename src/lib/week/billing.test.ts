@@ -59,6 +59,18 @@ describe("billingOf for a bowl game", () => {
     expect(billingOf(null, { awayTeam: "Iowa", homeTeam: "Tennessee", kickoff: "2026-12-19T17:00:00.000Z" })?.name).toBe("CFP First Round");
   });
 
+  it("bills a Playoff quarterfinal or semifinal by the bowl that hosts it", () => {
+    expect(billingOf(null, { awayTeam: "BYU", homeTeam: "Georgia", kickoff: "2027-01-01T21:00:00.000Z" })?.name).toBe("Peach Bowl");
+    expect(billingOf(null, { awayTeam: "Notre Dame", homeTeam: "Utah", kickoff: "2027-01-16T00:30:00.000Z" })?.name).toBe("Sugar Bowl");
+  });
+
+  it("still bills a bowl postponed a day", () => {
+    // The Rose Bowl, moved from Fri Jan 1 at 8:00 PM Eastern to Sat Jan 2 at 4:00 PM.
+    const rose = { awayTeam: "Texas", homeTeam: "Wake Forest" };
+    expect(billingOf(null, { ...rose, kickoff: "2027-01-02T01:00:00.000Z" })?.name).toBe("Rose Bowl");
+    expect(billingOf(null, { ...rose, kickoff: "2027-01-02T21:00:00.000Z" })?.name).toBe("Rose Bowl");
+  });
+
   it("still bills a late kickoff whose UTC date is the next day", () => {
     // Buffalo vs North Texas, Tue Dec 15 at 8:00 PM Eastern: 01:00 on the 16th in UTC.
     expect(billingOf(null, { awayTeam: "Buffalo", homeTeam: "North Texas", kickoff: "2026-12-16T01:00:00.000Z" })?.name).toBe(
@@ -79,10 +91,11 @@ describe("the bowl data file", () => {
     expect(unknown).toEqual([]);
   });
 
-  it("dates every bowl as a calendar day and gives it a short title no longer than the feed's", () => {
+  it("dates every bowl as a calendar day and gives it a short title taken from the feed's", () => {
     for (const b of bowls) {
       expect(b.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(b.officialTitle.endsWith(b.title) || b.title === "CFP First Round").toBe(true);
+      // A Playoff game's feed title wraps its bowl: "… Quarterfinal at the Goodyear Cotton Bowl Classic".
+      expect(b.officialTitle.includes(b.title) || b.title === "CFP First Round").toBe(true);
     }
   });
 });

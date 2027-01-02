@@ -163,7 +163,7 @@ export const games = pgTable(
      * the scoreboard's own.
      */
     liveFeed: jsonb("live_feed").$type<LiveFeed>(),
-    /** Canceled or postponed after publish: scores 0 for everyone. */
+    /** Canceled after publish: scores 0 for everyone. A postponed game stays unvoided and counts once played. */
     void: boolean("void").notNull().default(false),
     voidNote: text("void_note"),
     /** Result Override: a commissioner's correction that beats the feed. */

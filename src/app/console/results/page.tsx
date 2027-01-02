@@ -131,8 +131,8 @@ export default async function ResultOverrides({ searchParams }: { searchParams: 
             <Card asChild className="rounded-md border-destructive text-sm font-semibold">
               <p role="alert">
                 {review.subject} still not final {review.hours} hours after kickoff. The feed has no postponed or
-                canceled status, so it stays pending until you act: set the score if it finished, or void it if it will
-                not be played.
+                canceled status, so it stays pending until you act: set the score if it finished, or void it if it was
+                canceled. Leave a postponed game alone: it counts once it is played.
               </p>
             </Card>
           ) : null}
