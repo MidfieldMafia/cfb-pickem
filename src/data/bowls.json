@@ -224,6 +224,13 @@
     "officialTitle": "Liberty Mutual Music City Bowl"
   },
   {
+    "home": "Utah",
+    "away": "Miami",
+    "date": "2026-12-30",
+    "title": "Fiesta Bowl",
+    "officialTitle": "College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl"
+  },
+  {
     "home": "Nebraska",
     "away": "Florida",
     "date": "2026-12-31",
@@ -252,6 +259,20 @@
     "officialTitle": "Kinder's Texas Bowl"
   },
   {
+    "home": "Notre Dame",
+    "away": "Iowa",
+    "date": "2027-01-01",
+    "title": "Cotton Bowl",
+    "officialTitle": "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"
+  },
+  {
+    "home": "Georgia",
+    "away": "BYU",
+    "date": "2027-01-01",
+    "title": "Peach Bowl",
+    "officialTitle": "College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl"
+  },
+  {
     "home": "Wisconsin",
     "away": "Oklahoma",
     "date": "2027-01-02",
@@ -278,5 +299,19 @@
     "date": "2027-01-02",
     "title": "Liberty Bowl",
     "officialTitle": "AutoZone Liberty Bowl"
+  },
+  {
+    "home": "Wake Forest",
+    "away": "Texas",
+    "date": "2027-01-02",
+    "title": "Rose Bowl",
+    "officialTitle": "College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential"
+  },
+  {
+    "home": "Utah",
+    "away": "Notre Dame",
+    "date": "2027-01-15",
+    "title": "Sugar Bowl",
+    "officialTitle": "College Football Playoff Semifinal at the Allstate Sugar Bowl"
   }
 ]

@@ -82,7 +82,7 @@ _Avoid_: Lock, confidence pick, best bet
 A member's predicted combined final score of the Tiebreaker Game for the week.
 
 **Void**:
-A game that will not count for anyone because it was canceled or postponed after the slate was published. A void game scores zero for everyone and drops any Lock placed on it.
+A game that will not count for anyone because it was canceled after the slate was published. A void game scores zero for everyone and drops any Lock placed on it. A postponed game is not void: it stays pending and counts once it is played, at the kickoff the feed moves it to.
 
 **Dropped Lock**:
 A Lock of the Week sitting on a Void game. It stops counting, but it is not destroyed: the member keeps it, the screens tell them why, and restoring the game restores the Lock. Before the Deadline a member may move a dropped Lock to another game; after it, they cannot, and the week goes on without one.
